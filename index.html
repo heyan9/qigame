@@ -1,530 +1,194 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Furry 影厅 · 看图猜点赞</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>再坐一站。｜奇</title>
 <style>
-:root{--ink:#121212;--sub:#646464;--line:#ebebeb;--blue:#056DE8;--blue-d:#0457b9;--tint:#f2f7fe;--red:#f1403c;--ok:#1a9d55}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:#fff;color:var(--ink);font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
-header{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:12px;flex-wrap:wrap}
-h1{font-size:22px;margin:0;color:var(--blue)}header span{color:var(--sub);font-size:13px}
-header .out{margin-left:auto;background:none;border:0;color:var(--sub);cursor:pointer;font-size:13px}
-nav{display:flex;gap:4px;margin:14px 0}
-nav button{background:none;border:0;padding:8px 14px;font-size:15px;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent}
-nav button.on{color:var(--blue);border-color:var(--blue);font-weight:600}
-.card{border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:14px}
-h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 6px}
-label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
-textarea,input{width:100%;border:1px solid #d3d3d3;border-radius:4px;padding:8px 10px;font:inherit;background:#fff}
-textarea:focus,input:focus{outline:2px solid #b9d6fb;border-color:var(--blue)}
-textarea{min-height:80px;resize:vertical}
-.btn{background:var(--blue);color:#fff;border:0;border-radius:4px;padding:8px 18px;font-size:15px;cursor:pointer}
-.btn:hover{background:var(--blue-d)}.btn:disabled{opacity:.5;cursor:wait}
-.btn.ghost{background:var(--tint);color:var(--blue)}.btn.ghost:hover{background:#e0edfd}
-#login{max-width:360px;margin:12vh auto 0}
-#drop{border:2px dashed #b9d6fb;border-radius:8px;background:var(--tint);padding:34px 16px;text-align:center;color:var(--blue);cursor:pointer}
-#drop.over{background:#e0edfd;border-color:var(--blue)}
-#drop small{display:block;color:var(--sub);margin-top:4px}
-.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.thumbs img{height:84px;border-radius:4px;border:1px solid var(--line)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid #d3d3d3;border-radius:14px;padding:2px 10px;font-size:13px;cursor:pointer;user-select:none;background:#fff}
-.chip.p.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.chip.n.on{background:var(--red);border-color:var(--red);color:#fff}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-@media(max-width:760px){.row{grid-template-columns:1fr}}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.m{background:var(--tint);border-radius:6px;padding:10px 12px}
-.m b{display:block;font-size:22px;color:var(--blue)}.m span{font-size:12px;color:var(--sub)}
-.m.big{background:var(--blue)}.m.big b,.m.big span{color:#fff}
-canvas{width:100%;display:block;margin-top:12px}
-.legend{font-size:12px;color:var(--sub);display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
-.muted{color:var(--sub);font-size:13px}
-.hist{display:flex;gap:12px}.hist>img,.hist>.ph{width:84px;height:84px;object-fit:cover;border-radius:4px;flex:none;background:var(--tint)}
-.hist .body{flex:1;min-width:0}
-.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
-.tag{display:inline-block;background:var(--tint);color:var(--blue);border-radius:3px;padding:0 6px;font-size:12px;margin:2px 4px 2px 0}
-.tag.n{background:#fdeceb;color:var(--red)}
-.msg{font-size:13px;color:var(--sub);min-height:20px;margin-top:8px}.err{color:var(--red)}
-#sync{font-size:13px;color:var(--ok)}#sync.err{color:var(--red)}
-ol.rules{padding-left:20px;margin:0}
-section{display:none}section.on{display:block}
-details{margin-top:8px}summary{cursor:pointer;color:var(--blue);font-size:13px}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+*{box-sizing:border-box}body{margin:0;background:#111322;color:#fff;font:16px "Microsoft YaHei",sans-serif;user-select:none}main{position:relative;height:100dvh;overflow:hidden;isolation:isolate}img,.shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;z-index:-2;transition:opacity .65s;pointer-events:none}.shade{z-index:-1;background:linear-gradient(#0d102477,transparent 19%,transparent 49%,#10152b99 67%,#0c1023fa 100%)}.home .shade{background:linear-gradient(90deg,#151633b8,transparent 75%),linear-gradient(transparent 56%,#10112a80)}.home img{object-position:67% 25%}
+button{font:inherit;cursor:pointer;color:inherit;border:0;background:none;letter-spacing:.08em;padding:10px 14px;border-radius:30px}button:hover,button.on{color:#ffd4a4;background:#ffffff1e}header,footer{position:absolute;left:5%;right:5%;display:flex;align-items:center;gap:4px;font-size:14px;text-shadow:0 2px 6px #121329}header{top:4%}header button,footer button{background:#15152c66;backdrop-filter:blur(10px)}#stamp{margin-right:auto;letter-spacing:2px}#title{position:absolute;left:10%;top:32%;text-shadow:0 4px 16px #1e182d77}small{letter-spacing:5px;font:13px Georgia;letter-spacing:5px;color:#ffe3c7}h1{font:bold clamp(52px,7.4vw,155px)/1.3 STSong,SimSun,serif;letter-spacing:.05em;margin:12px 0 0}h1 span{color:#ffd7ad}#title p{letter-spacing:.25em;font-size:15px;margin:10px 0 5vh}.primary,#choices button{background:#fff2dd;color:#292040;font-weight:bold;padding:15px 34px;box-shadow:0 4px 24px #12172b40}.primary:hover,#choices button:hover{background:#ffd09f}#resume{background:#15152c99;margin-left:10px;padding:14px}
+#box{position:absolute;bottom:9%;width:min(82%,1080px);left:50%;transform:translateX(-50%);min-height:22%;cursor:pointer;text-shadow:0 2px 5px #090b19}#name{font-size:20px;color:#ffdbb6;letter-spacing:.18em;display:flex;align-items:center;gap:18px}#name:after{content:"";height:1px;background:linear-gradient(90deg,#fbdabe9c,transparent);flex:1}#line{font:clamp(20px,1.7vw,32px)/1.85 "Microsoft YaHei",sans-serif;letter-spacing:.07em;margin-top:12px}#line:after{content:"  ▾";color:#ffc69e;animation:blink 1.6s infinite} @keyframes blink{50%{opacity:.25}}
+footer{bottom:2.6%;left:9%;right:9%;font-size:13px}#place{margin-right:auto;color:#efdfd2;letter-spacing:2px}#choices{position:absolute;bottom:106%;left:50%;transform:translateX(-50%);width:min(460px,96%);display:grid;gap:10px;text-shadow:none}#choices button{border-radius:12px;padding:13px;background:#fff4e7f5}#track{position:absolute;bottom:0;left:0;height:3px;background:#ffcc9e;transition:width .35s}#finish{position:absolute;inset:0;background:#0c1021ed;text-align:center;display:flex;align-items:center;justify-content:center;flex-direction:column;animation:fade 2s}#finish h2{font:normal clamp(25px,4vw,56px) SimSun,serif;letter-spacing:.15em;margin:32px 0}#finish p{margin:0 0 50px;letter-spacing:3px;color:#e8c9b3}@keyframes fade{from{opacity:0}}[hidden]{display:none!important}.pure :is(header,footer,#box,.shade,#track){display:none}
+@media(max-aspect-ratio:1/1){#title{top:auto;bottom:10%;left:7%}.home .shade{background:linear-gradient(transparent 30%,#13172eee)}header{font-size:12px}#box{width:88%;bottom:11%;min-height:29%}#line{font-size:18px;line-height:1.65}#place{display:none}footer{justify-content:center;left:0;right:0}button{padding:9px 11px}.shade{background:linear-gradient(#0d102488,transparent 20%,transparent 36%,#0c1023de 61%,#0c1023)}main:not(.home) img{height:70%;mask-image:linear-gradient(black 71%,transparent)}#choices{bottom:103%}#choices button{font-size:14px;padding:11px}#stamp{letter-spacing:0}}
+@media(max-height:550px){#line{font-size:16px;line-height:1.5;margin-top:4px}#name{font-size:15px}#box{bottom:14%;min-height:24%}button{padding:6px 10px}#choices button{padding:8px}#title{top:19%}}
 </style>
-</head>
-<body>
-
-<div id="login" class="card" hidden>
-  <h1 style="margin-bottom:6px">Furry 影厅</h1><div class="muted">这个 Worker 设了管理员密码，请登录。</div>
-  <label>账号</label><input id="lgUser" value="admin" autocomplete="username">
-  <label>密码</label><input id="lgPass" type="password" autocomplete="current-password">
-  <p><button class="btn" id="lgBtn" style="width:100%">登录</button></p>
-  <div class="msg" id="lgMsg"></div>
-</div>
-
-<div class="wrap" id="app">
-<header><h1>Furry 影厅</h1><span>丢图或视频进来，它直接看画面猜播放量和点赞；你公布答案，它就学一步</span><button class="out" id="out" hidden>退出登录</button></header>
-<nav id="nav">
-  <button data-t="predict" class="on">预测</button><button data-t="reveal">公布答案</button><button data-t="log">记忆库</button><button data-t="cfg">模型</button>
-</nav>
-
-<section id="predict" class="on">
-  <div class="card">
-    <div id="drop">把图片或视频拖到这里<small>也可以点击选择，或直接 Ctrl+V 粘贴。多张图会当作同一条图文；视频会自动抽 6 帧。</small></div>
-    <input type="file" id="pick" accept="image/*,video/*" multiple hidden>
-    <div class="thumbs" id="thumbs"></div>
-    <label>补充说明（选填：发布时间、文案、平台等）</label><input id="note">
-    <p><button class="btn" id="goBtn">看图并预测</button></p>
-    <div class="msg" id="pMsg"></div>
-  </div>
-  <div id="result"></div>
-</section>
-
-<section id="reveal"><div class="card"><h2>公布答案</h2><div class="muted">填真实播放量和点赞数（口径请保持一致，建议统一用发布 24 小时后的数据），再校正它认错的关键词。这条作品之后还会被当作「参考作品」，让它下次对着真图比较。互动率按（点赞+评论+转发+收藏）÷播放量算。</div></div><div id="pending"></div></section>
-
-<section id="log">
-  <div class="card"><h2>记忆库</h2><div id="sync">—</div><div class="muted" id="repoLink"></div></div>
-  <div class="metrics" id="stats"></div>
-  <div class="row" style="margin-top:14px">
-    <div class="card"><h2>点赞数误差</h2><div class="muted">越低越准</div><svg id="c1" viewBox="0 0 400 140" style="width:100%"></svg></div>
-    <div class="card"><h2>关键词识别准确率</h2><div class="muted">越高越准</div><svg id="c2" viewBox="0 0 400 140" style="width:100%"></svg></div>
-  </div>
-  <div class="card"><h2>识别经验（会写进下次的看图提示）</h2><ol class="rules" id="vrules"></ol></div>
-  <div class="card"><h2>流量经验（会写进下次的预测）</h2><ol class="rules" id="rules"></ol></div>
-  <div class="card"><h2>关键词说明（你来写，它会照着认）</h2>
-    <div class="muted">写你自己才懂的词，例如：爪=画面里能看到爪垫；母=主角是母兽。</div>
-    <textarea id="defs"></textarea><p><button class="btn ghost" id="saveDefs">保存说明</button></p></div>
-  <div class="card"><h2>权重变化最大的关键词</h2><div id="wtab"></div></div>
-  <div class="card"><h2>最容易认错的关键词</h2><div id="wrong" class="muted"></div></div>
-  <div class="card"><h2>最近的预测与答案</h2><div id="recent"></div></div>
-  <p><button class="btn ghost" id="rst">重置全部记忆</button></p>
-</section>
-
-<section id="cfg"><div id="cfgBox"></div></section>
-</div>
-
+<main id="game" class="home"><img id="pic"><img id="over" style="opacity:0"><div class="shade"></div>
+<header><span id="stamp">海岸环线　 /　白沙路</span><button id="sound">♫　音乐开</button><button id="home" hidden>标题</button></header>
+<section id="title"><small>ONE MORE STOP</small><h1>再坐一站<span>。</span></h1><p>奇　·　海岸环线录音集</p><button class="primary" id="start">开始故事　→</button><button id="resume" hidden>继续阅读</button></section>
+<div id="box" hidden><div id="choices"></div><div id="name"></div><div id="line"></div></div>
+<footer id="tools" hidden><span id="place"></span><button id="prev">‹ 上一句</button><button id="auto">自动</button><button id="hide">看图</button><button id="next">继续 ›</button></footer><div id="track"></div>
+<section id="finish" hidden><small>END　 /　白沙路</small><h2>那年，我们坐过了站。</h2><p>《再坐一站。》　终</p><button id="return" class="primary">回到标题</button></section></main>
 <script>
-const API="https://furry.icemare7.workers.dev";
-const DEF="deepseek-ai/DeepSeek-V4.1-Flash-1017";
-const POS=[["高亮",74,77],["单人",70,76],["简单易学",62,82],["可爱动作",60,87],["撞色亮色的",50,74],["颜色不跳",49,86],["不同寻常的动作",46,83],["高饱和和高亮",37,78],["画风有亮点",34,74],["故事性",34,71],["大胆",23,61],["歌曲应景",19,84],["全装",19,63],["互动性",18,72],["全屏9比16",18,94],["性吸引力",16,88],["胖太",16,75],["爪",15,93],["强张力",15,73],["母",12,92],["独特事件",12,67],["私房",11,91],["萌蠢",11,100],["学校",9,67],["流量主角",8,63],["私房互动视频",6,67],["动画",4,75],["萌坏",4,75],["单图",2,50],["地点流量",1,0]];
-const NEG=[["不突出",71,76],["颜色杂乱",63,78],["不明所以的场景动作",61,69],["自以为很帅",61,69],["音乐不好/伤感/过激",43,72],["画面阴暗",40,73],["完成度低",32,66],["画面主角不够简单完整",29,79],["动作太常见",29,66],["审美疲劳",28,82],["节奏太慢",20,80],["没有露爪",18,67],["多人",17,65],["没有直入主题",15,87],["毛不好看",15,53],["半装",14,64],["中文歌",14,79],["饱和度过低",11,82],["拍摄模糊",11,82],["跳的不好",5,60],["ai",4,50],["多动症",3,33],["没有阴影",2,100],["过度后期",2,0],["单图(反)",1,0]];
-const ALL=[...POS.map(x=>"+"+x[0]),...NEG.map(x=>"-"+x[0])];
-const $=id=>document.getElementById(id);
-const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-const sig=x=>1/(1+Math.exp(-x)),logit=p=>{p=clamp(p,1e-4,1-1e-4);return Math.log(p/(1-p))};
-const pct=x=>(x*100).toFixed(1)+"%",num=x=>Math.round(x).toLocaleString();
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const nm=k=>k.slice(1);
-const list=a=>a.length?a.map((r,i)=>(i+1)+". "+r).join("\n"):"（暂无）";
-
-// ---------- 记忆 ----------
-function initW(){
-  const w={};
-  [[1,POS],[-1,NEG]].forEach(([s,l])=>l.forEach(([k,n,a])=>{
-    const b=clamp(0.12+(a-65)/100*0.6,0.03,0.35)*(0.5+0.5*Math.min(1,n/60));
-    w[(s>0?"+":"-")+k]=+(s*b).toFixed(4)}));
-  return w;
+/* 多节点自动测速加速（由「游戏加速工具」生成）*/
+(function(){
+var CFG={"nodes":[{"n":"原站","b":"img/"},{"n":"jsDelivr 主站","b":"https://cdn.jsdelivr.net/gh/heyan9/qigame@main/img/"},{"n":"jsDelivr Fastly","b":"https://fastly.jsdelivr.net/gh/heyan9/qigame@main/img/"},{"n":"jsDelivr Gcore","b":"https://gcore.jsdelivr.net/gh/heyan9/qigame@main/img/"},{"n":"jsDelivr CF","b":"https://testingcf.jsdelivr.net/gh/heyan9/qigame@main/img/"},{"n":"Statically","b":"https://cdn.statically.io/gh/heyan9/qigame/main/img/"},{"n":"GitHub Raw","b":"https://raw.githubusercontent.com/heyan9/qigame/main/img/"}],"files":["00.webp","01.webp","02.webp","03.webp","04.webp","05.webp","06.webp","07.webp","08.webp","09.webp","10.webp","11.webp"],"sizes":[343464,381362,418780,409488,329588,307630,300724,371316,374478,376186,346238,374868],"probe":"ping.gif","timeout":4000,"imgTimeout":15000};
+var nodes=CFG.nodes.map(function(x,i){return{i:i,name:x.n,base:new URL(x.b,location.href).href,hist:[],ms:null,kbps:0}});
+var files=CFG.files,sizes=CFG.sizes,N=files.length;
+var mode='auto',cur=0,ok={},nok=0,queue=[],active=0,started=false,probed=0,panel=false,loading={};
+for(var q=0;q<N;q++)queue.push(q);
+var PH='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+function abs(i,k){return nodes[k].base+files[i]}
+function now(){return performance.now()}
+function score(k){var h=nodes[k].hist.slice(-3);if(!h.length)return Infinity;var v=h.map(function(x){return x==null?Infinity:x}).sort(function(a,b){return a-b});return v[Math.floor(v.length/2)]}
+function rank(){return nodes.map(function(n){return n.i}).sort(function(a,b){return (score(a)-score(b))||(a-b)})}
+function choose(){
+ if(typeof mode==='number'){cur=mode;return}
+ var b=rank()[0];
+ if(!isFinite(score(cur))||score(b)<score(cur)*0.7-5)cur=b;
 }
-function fresh(){const w=initW(),wv={};Object.keys(w).forEach(k=>wv[k]=+(w[k]*2).toFixed(4));
-  return{savedAt:0,w,w0:{...w},wv,th:{},rs:{},bias:{like:Math.log(0.05),bounce:logit(0.45),comp:logit(0.18),ir:Math.log(1.6),llm:0,views:Math.log(3000),llmv:0},alpha:0.35,alphaV:0.35,rules:[],vrules:[],defs:"",history:[],cfg:{vis:{base:"",model:DEF},txt:{base:"",model:DEF}}}}
-let S=fresh();
-function adopt(d){const f=fresh();S=Object.assign(f,d);S.bias=Object.assign(f.bias,d.bias||{});S.wv=Object.assign(f.wv,d.wv||{});S.w=Object.assign(f.w,d.w||{});S.w0=Object.assign(f.w0,d.w0||{});
-  const c=d.cfg||{};S.cfg={vis:Object.assign({},f.cfg.vis,c.vis),txt:Object.assign({},f.cfg.txt,c.txt)}}
-try{const c=JSON.parse(localStorage.getItem("furry.mem"));if(c)adopt(c)}catch(e){}
-let TH={};try{TH=JSON.parse(localStorage.getItem("furry.th")||"{}")}catch(e){}
-function saveTh(){const ids=Object.keys(TH);if(ids.length>60)ids.slice(0,ids.length-60).forEach(k=>delete TH[k]);try{localStorage.setItem("furry.th",JSON.stringify(TH))}catch(e){}}
-let KEYS={vis:"",txt:""};try{KEYS=Object.assign(KEYS,JSON.parse(localStorage.getItem("furry.keys")))}catch(e){}
-let TOK=localStorage.getItem("furry.tok")||"",INFO={repo:"",branch:"main"};
-
-// ---------- 请求 / 可选登录 ----------
-function showLogin(){$("login").hidden=false;$("app").hidden=true}
-async function api(path,opt={}){
-  opt.headers=Object.assign({"Content-Type":"application/json"},TOK?{Authorization:"Bearer "+TOK}:{},opt.headers||{});
-  const r=await fetch(API+"/"+path,opt);
-  if(r.status===401){showLogin();throw new Error("需要登录")}
-  return r;
+function probe(k,cb){
+ var t=now(),im=new Image(),done=false,tm;
+ function fin(v){if(done)return;done=true;clearTimeout(tm);im.onload=im.onerror=null;cb(v)}
+ tm=setTimeout(function(){fin(null)},CFG.timeout);
+ im.onload=function(){fin(Math.max(1,Math.round(now()-t)))};
+ im.onerror=function(){fin(null)};
+ im.src=nodes[k].base+CFG.probe+'?_='+Date.now()+Math.random().toString(36).slice(2,6);
 }
-async function login(){
-  $("lgBtn").disabled=true;$("lgMsg").className="msg";$("lgMsg").textContent="登录中…";
-  try{
-    const r=await fetch(API+"/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user:$("lgUser").value.trim(),pass:$("lgPass").value})});
-    const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
-    TOK=j.token;localStorage.setItem("furry.tok",TOK);$("lgPass").value="";$("login").hidden=true;$("app").hidden=false;boot();
-  }catch(e){$("lgMsg").className="msg err";$("lgMsg").textContent="失败："+e.message}
-  $("lgBtn").disabled=false;
+function round(done){
+ var left=nodes.length;
+ nodes.forEach(function(n){
+  probe(n.i,function(v){
+   n.ms=v;n.hist.push(v);if(n.hist.length>6)n.hist.shift();probed++;
+   choose();draw();
+   if(v!=null&&!started)setTimeout(start,450);
+   if(--left===0&&done)done();
+  });
+ });
 }
-$("lgBtn").onclick=login;$("lgPass").onkeydown=e=>{if(e.key==="Enter")login()};
-$("out").onclick=()=>{localStorage.removeItem("furry.tok");TOK="";loaded=false;showLogin()};
-
-// ---------- 实时同步到 GitHub ----------
-let loaded=false,pushing=false,dirty=false,pendMsg="",pushT;
-function setSync(t,bad){const e=$("sync");e.textContent=t;e.className=bad?"err":""}
-function save(msg){
-  S.savedAt=Date.now();
-  try{localStorage.setItem("furry.mem",JSON.stringify(S))}catch(e){}
-  if(msg)pendMsg=msg;
-  clearTimeout(pushT);pushT=setTimeout(push,700);setSync("待同步到 GitHub…");
+function loop(){setTimeout(function(){if(document.hidden){loop();return}round(loop)},panel?3000:15000)}
+function swap(i){
+ var tag='#acc'+i,s=ok[i];
+ [].forEach.call(document.images,function(im){var u=im.src;if(u.slice(-tag.length)===tag)im.src=s});
 }
-async function push(){
-  if(!loaded)return;
-  if(pushing){dirty=true;return}
-  pushing=true;const m=pendMsg||"更新记忆";pendMsg="";
-  try{
-    const r=await api("memory",{method:"PUT",body:JSON.stringify({state:S,md:toMD(),msg:m})});
-    const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
-    setSync("已同步到 GitHub · "+new Date().toLocaleTimeString("zh-CN"));
-  }catch(e){setSync("同步失败："+e.message+"（下次保存会重试）",true)}
-  pushing=false;if(dirty){dirty=false;push()}
-}
-async function boot(){
-  if(TOK)$("out").hidden=false;
-  setSync("正在读取 GitHub 上的记忆…");
-  try{const r=await api("info");if(r.ok)INFO=await r.json()}catch(e){if(e.message==="需要登录")return}
-  try{
-    const r=await api("memory");const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);
-    loaded=true;
-    if(!d)save("初始化记忆库");
-    else if(d.savedAt>S.savedAt){adopt(d);localStorage.setItem("furry.mem",JSON.stringify(S));setSync("已从 GitHub 读取记忆")}
-    else if(d.savedAt<S.savedAt)save("同步本地记忆");
-    else setSync("记忆已是最新");
-  }catch(e){if(e.message==="需要登录")return;setSync("读取失败，暂不同步："+e.message,true)}
-  $("repoLink").innerHTML=INFO.repo?`在 GitHub 上查看：<a href="https://github.com/${esc(INFO.repo)}/blob/${esc(INFO.branch)}/memory/MEMORY.md" target="_blank">memory/MEMORY.md</a>`:"";
-  fillCfg();renderPending();renderLog();
-}
-
-// ---------- 统计 / 记忆文件 ----------
-const done=()=>S.history.filter(h=>h.actual);
-const pl=h=>h.final.views*h.final.like;
-const likeErr=h=>Math.abs(h.actual.likes-pl(h))/Math.max(1,h.actual.likes);
-const viewErr=h=>Math.abs(h.actual.views-h.final.views)/Math.max(1,h.actual.views);
-const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-const pc0=x=>x==null?"—":(x*100).toFixed(0)+"%";
-function toMD(){
-  const d=done(),L=d.slice(-5);
-  const wc=Object.keys(S.w).map(k=>[k,S.w0[k],S.w[k]]).filter(x=>Math.abs(x[2]-x[1])>0.003).sort((a,b)=>Math.abs(b[2]-b[1])-Math.abs(a[2]-a[1])).slice(0,15);
-  const wr=Object.entries(S.rs).filter(([k,r])=>r.fp+r.fn>0).sort((a,b)=>b[1].fp+b[1].fn-a[1].fp-a[1].fn).slice(0,10);
-  const c=s=>String(s||"").replace(/\|/g,"/").replace(/\n/g," ");
-  return`# Furry 影厅 · 记忆库
-
-> 自动生成，每次预测或公布答案后实时同步。最后更新：${new Date().toLocaleString("zh-CN")}
-
-## 总览
-- 已学习轮数：${d.length}（总预测 ${S.history.length}）
-- 近 5 轮点赞数误差：${pc0(avg(L.map(likeErr)))}
-- 近 5 轮播放量误差：${pc0(avg(L.map(viewErr)))}
-- 近 5 轮关键词识别准确率：${pc0(avg(L.map(h=>h.recAcc)))}
-- 本地关键词模型话语权：点赞率 ${(S.alpha*100).toFixed(0)}%，播放量 ${(S.alphaV*100).toFixed(0)}%（其余由看图模型决定）
-- 账号播放量基线（本地估计）：${num(Math.exp(S.bias.views))}
-- 看图模型：${S.cfg.vis.model}（${S.cfg.vis.base||"魔搭默认"}）；文字模型：${S.cfg.txt.model}（${S.cfg.txt.base||"魔搭默认"}）
-
-## 识别经验
-${S.vrules.length?S.vrules.map((r,i)=>`${i+1}. ${r}`).join("\n"):"（暂无）"}
-
-## 流量经验
-${S.rules.length?S.rules.map((r,i)=>`${i+1}. ${r}`).join("\n"):"（暂无）"}
-
-## 关键词说明（管理员填写）
-${S.defs||"（暂无）"}
-
-## 权重变化最大的关键词
-${wc.length?"| 关键词 | 初始 | 现在 |\n|---|---|---|\n"+wc.map(x=>`| ${c(x[0])} | ${x[1].toFixed(3)} | ${x[2].toFixed(3)} |`).join("\n"):"（暂无）"}
-
-## 最容易认错的关键词
-${wr.length?"| 关键词 | 误报 | 漏报 | 当前门槛 |\n|---|---|---|---|\n"+wr.map(([k,r])=>`| ${c(k)} | ${r.fp} | ${r.fn} | ${(S.th[k]??.5).toFixed(2)} |`).join("\n"):"（暂无）"}
-
-## 最近 20 轮
-| 时间 | 预测播放 | 实际播放 | 预测点赞 | 实际点赞 | 点赞误差 | 识别准确率 | 总结 |
-|---|---|---|---|---|---|---|---|
-${S.history.slice(-20).reverse().map(h=>h.actual?`| ${c(h.t)} | ${num(h.final.views)} | ${num(h.actual.views)} | ${num(pl(h))} | ${num(h.actual.likes)} | ${pc0(likeErr(h))} | ${pc0(h.recAcc)} | ${c(h.lesson)} |`:`| ${c(h.t)} | ${num(h.final.views)} | 待公布 | ${num(pl(h))} | 待公布 | — | — | |`).join("\n")}
-`;
-}
-
-// ---------- 导航 ----------
-document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x===b));
-  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t));
-  if(b.dataset.t==="reveal")renderPending();if(b.dataset.t==="log")renderLog();
-});
-
-// ---------- 模型设置 ----------
-const SLOTS=[["vis","看图模型","负责直接看画面：认关键词、猜播放量和点赞。必须是支持图片输入的多模态模型。默认值是 "+DEF+"，如果它不能看图，请换成多模态模型（例如魔搭的 Qwen-VL 系列，或智谱 glm-4.5v）。"],["txt","文字模型","负责赛后复盘总结，纯文字模型即可。"]];
-$("cfgBox").innerHTML=SLOTS.map(([s,t,h])=>`<div class="card"><h2>${t}</h2><div class="muted">${h}</div>
-<label>接口地址（OpenAI 兼容格式，以 /v4 或 /v1 结尾；留空 = 魔搭 ModelScope）</label><input id="${s}Base" placeholder="https://api-inference.modelscope.cn/v1">
-<label>API Key（留空 = 用 Worker 里配置的魔搭 Token。只存在这个浏览器里，不会同步到 GitHub）</label><input id="${s}Key" type="password" autocomplete="off">
-<label>模型名</label><input id="${s}Model">
-<p><button class="btn ghost" data-pre="${s}:zhipu">套用智谱</button> <button class="btn ghost" data-pre="${s}:ms">套用魔搭默认</button> <button class="btn" data-save="${s}">保存</button> <button class="btn ghost" data-test="${s}">测试</button></p><div class="msg" id="${s}Msg"></div></div>`).join("");
-function fillCfg(){SLOTS.forEach(([s])=>{$(s+"Base").value=S.cfg[s].base;$(s+"Model").value=S.cfg[s].model;$(s+"Key").value=KEYS[s]||""})}
-function readCfg(s){S.cfg[s]={base:$(s+"Base").value.trim(),model:$(s+"Model").value.trim()||DEF};KEYS[s]=$(s+"Key").value.trim();localStorage.setItem("furry.keys",JSON.stringify(KEYS))}
-document.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{
-  const [s,p]=b.dataset.pre.split(":");
-  $(s+"Base").value=p==="zhipu"?"https://open.bigmodel.cn/api/paas/v4":"";
-  $(s+"Model").value=p==="zhipu"?(s==="vis"?"glm-4.5v":"glm-4.6"):DEF;
-  $(s+"Msg").className="msg";$(s+"Msg").textContent=p==="zhipu"?"已套用智谱，请填入智谱的 API Key 后保存。":"已套用魔搭默认，Key 可留空。";
-});
-document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const s=b.dataset.save;readCfg(s);save("更换"+(s==="vis"?"看图":"文字")+"模型："+S.cfg[s].model);$(s+"Msg").className="msg";$(s+"Msg").textContent="已保存。"});
-document.querySelectorAll("[data-test]").forEach(b=>b.onclick=async()=>{
-  const s=b.dataset.test,m=$(s+"Msg");readCfg(s);m.className="msg";m.textContent="测试中…";
-  try{
-    if(s==="vis"){
-      const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d");g.fillStyle="#e22";g.fillRect(0,0,64,64);
-      const t=await chat("vis",[{role:"user",content:[{type:"text",text:"这张图主要是什么颜色？一个词回答。"},{type:"image_url",image_url:{url:c.toDataURL("image/jpeg",.8)}}]}],0);
-      m.textContent="连接成功，模型回答："+t.slice(0,40)+"（如果答的是红色，说明它能看图）";
-    }else m.textContent="连接成功，模型回答："+(await chat("txt",[{role:"user",content:"回复：好"}],0)).slice(0,40);
-  }catch(e){m.className="msg err";m.textContent="失败："+e.message}
-});
-
-// ---------- 素材处理 ----------
-let media=[],kind="image",duration=0;
-function toCanvasData(src,w,h,max,q){
-  const r=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");
-  c.width=Math.round(w*r);c.height=Math.round(h*r);c.getContext("2d").drawImage(src,0,0,c.width,c.height);
-  return c.toDataURL("image/jpeg",q);
-}
-function loadImg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{ok(toCanvasData(i,i.naturalWidth,i.naturalHeight,768,.82));URL.revokeObjectURL(u)};i.onerror=no;i.src=u})}
-function frames(file,n){return new Promise((ok,no)=>{
-  const v=document.createElement("video");v.muted=true;v.preload="auto";v.src=URL.createObjectURL(file);
-  v.onerror=()=>no(new Error("视频无法读取"));
-  v.onloadedmetadata=async()=>{
-    duration=v.duration;const out=[];
-    for(let i=0;i<n;i++){
-      v.currentTime=Math.min(v.duration-0.05,Math.max(0.1,v.duration*(i+0.5)/n));
-      await new Promise(r=>v.onseeked=r);
-      out.push(toCanvasData(v,v.videoWidth,v.videoHeight,640,.8));
-    }
-    URL.revokeObjectURL(v.src);ok(out);
+function load(i,cb){
+ var order=rank(),idx=0,finished=false;
+ function next(){
+  if(finished)return;
+  if(idx>=order.length){finished=true;ok[i]=abs(i,cur);swap(i);cb();return}
+  var k=order[idx++],t=now(),im=new Image(),tm,moved=false;
+  function go(bad){if(moved||finished)return;moved=true;clearTimeout(tm);if(bad)nodes[k].hist.push(null);next()}
+  im.onload=function(){
+   if(finished)return;finished=true;clearTimeout(tm);
+   var dt=now()-t;if(dt>40&&sizes[i])nodes[k].kbps=Math.round(sizes[i]/1024/(dt/1000));
+   ok[i]=abs(i,k);nok++;swap(i);draw();cb();
   };
-})}
-async function addFiles(files){
-  $("pMsg").className="msg";$("pMsg").textContent="读取素材中…";
-  try{
-    const fs=[...files],vid=fs.find(f=>f.type.startsWith("video/"));
-    if(vid){media=await frames(vid,6);kind="video"}
-    else{
-      const imgs=fs.filter(f=>f.type.startsWith("image/")).slice(0,8);
-      if(!imgs.length)throw new Error("只支持图片和视频");
-      media=await Promise.all(imgs.map(loadImg));kind="image";duration=0;
-    }
-    $("thumbs").innerHTML=media.map(m=>`<img src="${m}">`).join("");
-    $("pMsg").textContent=kind==="video"?`视频已抽 ${media.length} 帧（时长 ${duration.toFixed(1)} 秒）。`:`已载入 ${media.length} 张图。`;
-  }catch(e){$("pMsg").className="msg err";$("pMsg").textContent=e.message}
+  im.onerror=function(){go(true)};
+  tm=setTimeout(function(){go(false)},CFG.imgTimeout);
+  im.src=abs(i,k);
+ }
+ next();
 }
-const drop=$("drop");
-drop.onclick=()=>$("pick").click();
-$("pick").onchange=e=>addFiles(e.target.files);
-["dragenter","dragover"].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();drop.classList.add("over")}));
-["dragleave","drop"].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("over")}));
-document.addEventListener("drop",e=>{if(e.dataTransfer.files.length&&!$("app").hidden)addFiles(e.dataTransfer.files)});
-document.addEventListener("paste",e=>{const f=[...(e.clipboardData.files||[])];if(f.length&&!$("app").hidden)addFiles(f)});
+function pump(){
+ while(active<2&&queue.length){
+  var i=queue.shift();
+  if(ok[i]!==undefined||loading[i])continue;
+  loading[i]=1;active++;
+  load(i,function(){active--;pump()});
+ }
+}
+function start(){if(started)return;started=true;pump()}
+function want(i){
+ if(ok[i]!==undefined||loading[i])return;
+ var p=queue.indexOf(i);if(p>0){queue.splice(p,1);queue.unshift(i)}
+ if(started)pump();
+}
+window.ACC={u:function(i){return{toString:function(){want(i);return ok[i]||PH+'#acc'+i}}},nodes:nodes};
 
-// ---------- 模型调用 ----------
-async function chat(slot,messages,temp){
-  const c=S.cfg[slot];
-  const r=await api("chat",{method:"POST",body:JSON.stringify({base:c.base,key:KEYS[slot]||"",model:c.model,messages,temperature:temp})});
-  const t=await r.text();
-  if(!r.ok)throw new Error(r.status+" "+t.slice(0,200));
-  const m=JSON.parse(t).choices[0].message.content;
-  return typeof m==="string"?m:m.map(x=>x.text||"").join("");
+var pill,box;
+function col(ms){return ms==null?'#8a86a3':ms<120?'#7be0a0':ms<350?'#ffd36b':'#ff8f80'}
+function draw(){
+ if(!pill)return;
+ var s=nodes[cur].ms!=null?nodes[cur].ms:score(cur),h='';
+ if(!probed)h='<i style="background:#8a86a3"></i>⚡ 测速中…';
+ else h='<i style="background:'+col(isFinite(s)?s:null)+'"></i>⚡ '+(isFinite(s)?s+'ms':'全部超时')+' · '+nodes[cur].name+(nok<N?' · '+nok+'/'+N:'');
+ pill.innerHTML=h;
+ if(!panel)return;
+ var r='<div class="ah"><b>加速节点 · 实时延迟</b><span data-a="close">×</span></div>';
+ nodes.forEach(function(n){
+  var sc=score(n.i),ms=n.ms,w=ms==null?0:Math.max(6,Math.min(100,100-ms/6));
+  var t=!n.hist.length?'…':ms==null?'✗ 失败':ms+' ms';
+  r+='<div class="ar'+(n.i===cur?' on':'')+'" data-k="'+n.i+'"><span class="an">'+(n.i===cur?'★ ':'')+(mode===n.i?'🔒':'')+n.name+'</span><span class="ab"><u style="width:'+w+'%;background:'+col(ms)+'"></u></span><span class="at" style="color:'+col(ms)+'">'+t+'</span><span class="as">'+(n.kbps?n.kbps+' KB/s':'')+'</span></div>';
+ });
+ r+='<div class="af"><span>图片 '+nok+' / '+N+'</span><span class="bt'+(mode==='auto'?' on':'')+'" data-a="auto">自动选最快</span><span class="bt" data-a="re">立即测速</span></div>';
+ box.innerHTML=r;
 }
-function parseJ(t){t=t.replace(/<think>[\s\S]*?<\/think>/g,"");const m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error("模型没有返回 JSON");return JSON.parse(m[0])}
+function ui(){
+ var st=document.createElement('style');
+ st.textContent='#acc{position:fixed;left:8px;bottom:2px;z-index:2147483000;font:12px/1.4 "Microsoft YaHei",sans-serif;color:#fff;-webkit-user-select:none;user-select:none}'
+ +'#acc .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;background:rgba(14,16,34,.7);backdrop-filter:blur(8px);cursor:pointer;opacity:.6;white-space:nowrap}'
+ +'#acc .pill:hover{opacity:1}#acc .pill i{width:7px;height:7px;border-radius:50%;display:inline-block}'
+ +'#acc .box{position:absolute;left:0;bottom:26px;width:330px;max-width:92vw;background:rgba(14,16,34,.94);backdrop-filter:blur(10px);border:1px solid #3a3e6a;border-radius:12px;padding:10px 12px;box-shadow:0 8px 30px #0008}'
+ +'#acc .ah{display:flex;justify-content:space-between;margin-bottom:6px;color:#ffd4a4}#acc .ah span{cursor:pointer;padding:0 6px}'
+ +'#acc .ar{display:grid;grid-template-columns:1fr 54px 62px;grid-template-areas:"n b t" "n b s";gap:0 8px;align-items:center;padding:5px 6px;border-radius:8px;cursor:pointer}'
+ +'#acc .ar:hover{background:#ffffff14}#acc .ar.on{background:#ffd4a41f}'
+ +'#acc .an{grid-area:n;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#acc .ab{grid-area:b;height:5px;border-radius:3px;background:#ffffff1f;overflow:hidden}#acc .ab u{display:block;height:100%;transition:width .4s}'
+ +'#acc .at{grid-area:t;text-align:right;font-variant-numeric:tabular-nums}#acc .as{grid-area:s;text-align:right;font-size:10.5px;color:#a9a3bd}'
+ +'#acc .af{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #ffffff22;color:#c9c3dc}#acc .af span:first-child{margin-right:auto}'
+ +'#acc .bt{cursor:pointer;padding:2px 9px;border-radius:10px;background:#ffffff1c}#acc .bt.on{background:#ffd4a4;color:#292040}';
+ document.head.appendChild(st);
+ var d=document.createElement('div');d.id='acc';
+ box=document.createElement('div');box.className='box';box.hidden=true;
+ pill=document.createElement('div');pill.className='pill';pill.title='点击查看各节点延迟';
+ d.appendChild(box);d.appendChild(pill);document.body.appendChild(d);
+ pill.onclick=function(){panel=!panel;box.hidden=!panel;draw()};
+ box.onclick=function(e){
+  e.stopPropagation();
+  var a=e.target.closest('[data-a]'),k=e.target.closest('[data-k]');
+  if(a){
+   var v=a.getAttribute('data-a');
+   if(v==='close'){panel=false;box.hidden=true}
+   else if(v==='auto'){mode='auto';choose()}
+   else if(v==='re'){round()}
+  }else if(k){var n=+k.getAttribute('data-k');mode=(mode===n)?'auto':n;choose()}
+  draw();
+ };
+ draw();
+}
+function boot(){ui();round(function(){round(loop)});setTimeout(start,CFG.timeout+150)}
+if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot);
+})();
 
-// 一次调用：模型直接看原图 + 最近几条「参考作品（真图+真实结果）」，不再先转成文字
-async function analyze(note){
-  const refs=done().filter(h=>TH[h.id]).slice(-4);
-  const dn=done().slice(-8).map(h=>`${h.actual.views}/${h.actual.likes}`).join("；")||"（暂无，按中小体量账号估）";
-  const head=`你是 furry 圈短视频/图文的流量预测专家。你要直接看画面本身来判断，不要先把画面转述成文字再套关键词——关键词只是辅助标注，播放量和点赞率以你对画面整体观感的判断为准。
-任务：1) 从关键词清单里标出新作品命中的词；2) 模拟 1000 名刷到它的观众，分成 8 个人群，给出每个人群的比例；3) 估计它发布 24 小时后的总播放量。
-关键词清单（+ 正向，- 反向，输出时原样使用带符号的 id）：${ALL.join("、")}
-关键词说明（作者自己的定义）：${S.defs||"（无）"}
-识别经验（来自过去的纠错，务必遵守）：\n${list(S.vrules)}
-流量经验（务必遵守）：\n${list(S.rules)}
-账号近期真实数据（播放/点赞）：${dn}
-${refs.length?"下面先给你几条已经发布过的「参考作品」，附真图和真实结果。请把新作品和它们逐一对比：画面更亮眼就给更高的点赞率和播放量，更弱就更低，并说明最像哪一条。":"目前还没有参考作品，请主要依据经验和账号近期数据。"}`;
-  const parts=[{type:"text",text:head}];
-  refs.forEach((h,i)=>{
-    parts.push({type:"text",text:`【参考作品 R${i+1}】真实结果：播放 ${h.actual.views}，点赞 ${h.actual.likes}（点赞率 ${pct(h.actual.like)}）；作者确认的关键词：${h.truth.join("、")||"无"}。画面：`});
-    parts.push({type:"image_url",image_url:{url:TH[h.id]}});
-  });
-  parts.push({type:"text",text:`【待预测的新作品】${kind==="video"?"视频抽帧，按时间顺序，时长"+duration.toFixed(1)+"秒":"图片"}：${note?"（补充："+note+"）":""}`});
-  media.forEach(m=>parts.push({type:"image_url",image_url:{url:m}}));
-  parts.push({type:"text",text:`输出要求：每个人群给 bounce2s（2秒内划走）、complete（完播）、like（点赞）、interact（点赞+评论+转发+收藏），都是 0 到 1、基于该群全部人数；like ≤ 1-bounce2s，interact ≥ like；8 个人群 size 之和为 1000。hits 里每个词给把握度 c（0到1），没把握不要硬凑。只输出 JSON：
-{"desc":"用60字客观描述画面","hits":[{"k":"+高亮","c":0.9}],"segments":[{"name":"","size":0,"bounce2s":0,"complete":0,"like":0,"interact":0}],"views":0,"similar":"最像哪条参考作品，为什么","reason":"一句话说明最关键的判断依据"}`});
-  const j=parseJ(await chat("vis",[{role:"user",content:parts}],0.5));
-  const hits=(j.hits||[]).filter(h=>S.w[h.k]!==undefined).map(h=>({k:h.k,c:clamp(+h.c||0.5,0,1)}));
-  let llm=null;
-  if(Array.isArray(j.segments)&&j.segments.length){
-    const tot=j.segments.reduce((a,s)=>a+(+s.size||0),0)||1000,g=f=>j.segments.reduce((a,s)=>a+(+s.size||0)*(+s[f]||0),0)/tot;
-    llm={like:clamp(g("like"),0.002,0.5),inter:clamp(g("interact"),0.002,0.8),bounce:clamp(g("bounce2s"),0.05,0.95),comp:clamp(g("complete"),0.01,0.8),views:clamp(+j.views||0,50,5e7)||null,reason:j.reason||"",similar:j.similar||""};
-  }
-  return{desc:j.desc||"",hits,llm};
-}
-function local(keys){
-  const s=keys.reduce((a,k)=>a+(S.w[k]||0),0),sv=keys.reduce((a,k)=>a+(S.wv[k]||0),0);
-  const like=clamp(Math.exp(S.bias.like+s),0.002,0.5);
-  return{like,bounce:clamp(sig(S.bias.bounce-0.5*s),0.05,0.95),comp:clamp(sig(S.bias.comp+0.4*s),0.01,0.8),inter:clamp(like*Math.exp(S.bias.ir),like,0.8),views:clamp(Math.exp(S.bias.views+sv),50,5e7)};
-}
-
-// ---------- 预测 ----------
-$("goBtn").onclick=async()=>{
-  if(!media.length){$("pMsg").className="msg err";$("pMsg").textContent="先拖一张图或一个视频进来。";return}
-  const note=$("note").value.trim();
-  $("goBtn").disabled=true;$("pMsg").className="msg";$("pMsg").textContent="模型正在看图，并和过往作品对比…";
-  try{
-    let rec;
-    try{rec=await analyze(note)}catch(e){if(e.message==="需要登录")throw e;throw new Error(e.message+"（如果这个模型不支持看图，请到「模型」页换一个多模态模型）")}
-    const keys=rec.hits.filter(h=>h.c>=(S.th[h.k]??0.5)).map(h=>h.k);
-    const loc=local(keys),llm=rec.llm;let fin,warn="";
-    if(llm){const a=S.alpha,m=(x,y,b)=>Math.exp(a*Math.log(x)+(1-a)*(Math.log(y)+(b||0)));
-      fin={like:m(loc.like,llm.like,S.bias.llm),inter:m(loc.inter,llm.inter,S.bias.llm),bounce:m(loc.bounce,llm.bounce),comp:m(loc.comp,llm.comp),
-        views:llm.views?Math.exp(S.alphaV*Math.log(loc.views)+(1-S.alphaV)*(Math.log(llm.views)+S.bias.llmv)):loc.views}}
-    else{fin={like:loc.like,inter:loc.inter,bounce:loc.bounce,comp:loc.comp,views:loc.views};warn="模型没有给出观众模拟，这次只用了本地关键词模型。"}
-    fin.inter=Math.max(fin.inter,fin.like);
-    const id=Date.now();
-    TH[id]=await new Promise(r=>{const i=new Image();i.onload=()=>r(toCanvasData(i,i.width,i.height,256,.65));i.src=media[kind==="video"?2:0]});saveTh();
-    const it={id,t:new Date().toLocaleString("zh-CN"),kind,visDesc:rec.desc,note,recog:rec.hits,keys,loc,llm,final:fin,actual:null};
-    S.history.push(it);if(S.history.length>300)S.history.shift();
-    save(`预测 #${S.history.length}：播放约${num(fin.views)}，点赞约${num(pl(it))}`);
-    render(it);$("pMsg").className=warn?"msg err":"msg";$("pMsg").textContent=warn||"预测完成，已记入记忆库。发布后记得回来「公布答案」。";
-  }catch(e){$("pMsg").className="msg err";$("pMsg").textContent="出错："+e.message}
-  $("goBtn").disabled=false;
-};
-function render(it){
-  const f=it.final,tg=k=>`<span class="tag ${k[0]==="-"?"n":""}">${esc(nm(k))}</span>`;
-  $("result").innerHTML=`<div class="card"><h2>预测结果</h2>
-  <div class="metrics">
-   <div class="m big"><b>${num(pl(it))}</b><span>预测点赞数</span></div>
-   <div class="m"><b>${num(f.views)}</b><span>预测播放量</span></div>
-   <div class="m"><b>${pct(f.like)}</b><span>点赞率</span></div><div class="m"><b>${pct(f.inter)}</b><span>互动率</span></div>
-   <div class="m"><b>${pct(f.bounce)}</b><span>2 秒跳出</span></div><div class="m"><b>${pct(f.comp)}</b><span>完播率</span></div></div>
-  <h3>它标出的关键词</h3>${it.keys.map(tg).join("")||'<span class="muted">没标出任何关键词</span>'}
-  ${it.llm&&it.llm.similar?`<p class="muted">和参考作品的对比：${esc(it.llm.similar)}</p>`:""}${it.llm&&it.llm.reason?`<p class="muted">观众席的判断：${esc(it.llm.reason)}</p>`:""}
-  <canvas id="cv"></canvas><div class="legend" id="lg"></div></div>`;
-  dots(f);
-}
-function dots(f){
-  const cv=$("cv"),cols=50,rows=20,sz=14,W=cols*sz,H=rows*sz,d=window.devicePixelRatio||1;
-  cv.width=W*d;cv.height=H*d;cv.style.aspectRatio=W+"/"+H;
-  const g=cv.getContext("2d");g.scale(d,d);const cnt=[0,0,0,0],col=["#d3d3d3","#a9cdf8","#056DE8","#f1403c"];
-  const pl_=clamp(f.like/(1-f.bounce),0,1),pc=clamp(f.comp/(1-f.bounce),0,1);
-  for(let i=0;i<1000;i++){let s=0;if(Math.random()>=f.bounce){s=1;if(Math.random()<pc)s=2;if(Math.random()<pl_)s=3}
-    cnt[s]++;g.fillStyle=col[s];g.beginPath();g.arc((i%cols)*sz+sz/2,Math.floor(i/cols)*sz+sz/2,4.8,0,7);g.fill()}
-  $("lg").innerHTML=["2 秒内划走","看了没看完","看完","点赞"].map((n,i)=>`<span><i style="background:${col[i]}"></i>${n} ${cnt[i]}</span>`).join("")+"<span>（1000 人的随机抽样）</span>";
-}
-
-// ---------- 公布答案 ----------
-document.addEventListener("click",e=>{const c=e.target.closest(".hist .chip");if(c)c.classList.toggle("on")});
-function chipsFor(it){
-  const mk=(l,s)=>l.map(([k])=>{const id=s+k,on=it.keys.includes(id);return`<span class="chip ${s==="+"?"p":"n"} ${on?"on":""}" data-k="${esc(id)}">${esc(k)}</span>`}).join("");
-  return`<details open><summary>校正关键词（亮的是它标的，点一下增删，改成真实情况）</summary><div class="chips" style="margin-top:8px">${mk(POS,"+")}${mk(NEG,"-")}</div></details>`;
-}
-function renderPending(){
-  const l=[...S.history].reverse();
-  if(!l.length){$("pending").innerHTML='<div class="card muted">还没有预测记录。</div>';return}
-  $("pending").innerHTML=l.map(h=>{
-    const im=TH[h.id]?`<img src="${TH[h.id]}">`:'<div class="ph"></div>';
-    const head=`${im}<div class="body"><div class="muted">${esc(h.t)} · ${h.kind==="video"?"视频":"图文"}</div>`;
-    if(h.actual)return`<div class="card hist">${head}<p>播放：预测 <b>${num(h.final.views)}</b> / 实际 <b>${num(h.actual.views)}</b>（误差 ${pc0(viewErr(h))}）<br>点赞：预测 <b>${num(pl(h))}</b> / 实际 <b>${num(h.actual.likes)}</b>（误差 ${pc0(likeErr(h))}）<br>关键词识别准确率 <b>${pc0(h.recAcc)}</b></p>${h.lesson?`<p class="muted">总结：${esc(h.lesson)}</p>`:""}</div></div>`;
-    return`<div class="card hist" data-id="${h.id}">${head}<div>它的预测：播放 <b>${num(h.final.views)}</b>，点赞 <b>${num(pl(h))}</b></div>
-    <div class="g3" style="margin-top:8px">
-     <div><label>实际播放量</label><input data-f="views" type="number"></div><div><label>实际点赞数</label><input data-f="likes" type="number"></div>
-     <div><label>互动率 %（选填）</label><input data-f="inter" type="number" step="0.1"></div><div><label>2 秒跳出 %（选填）</label><input data-f="bounce" type="number" step="0.1"></div>
-     <div><label>完播率 %（选填）</label><input data-f="comp" type="number" step="0.1"></div></div>
-    ${chipsFor(h)}
-    <p><button class="btn" data-go="${h.id}">提交答案并进化</button> <button class="btn ghost" data-del="${h.id}">删除</button></p><div class="msg"></div></div></div>`;
-  }).join("");
-  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>submit(+b.dataset.go,b));
-  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("删除这条记录？")){S.history=S.history.filter(h=>h.id!==+b.dataset.del);save("删除一条预测");renderPending()}});
-}
-async function submit(id,btn){
-  const box=btn.closest(".hist"),h=S.history.find(x=>x.id===id),msg=box.querySelector(".msg");
-  const v=n=>{const x=box.querySelector(`[data-f=${n}]`).value;return x===""?null:+x};
-  const views=v("views"),likes=v("likes");
-  if(!views||likes==null||views<=0){msg.className="msg err";msg.textContent="播放量和点赞数必填。";return}
-  const a={views,likes,like:clamp(likes/views,1e-4,0.9)},i=v("inter"),b=v("bounce"),c=v("comp");
-  if(i!=null)a.inter=clamp(i/100,1e-4,.95);if(b!=null)a.bounce=clamp(b/100,.01,.99);if(c!=null)a.comp=clamp(c/100,.005,.95);
-  const truth=[...box.querySelectorAll(".chip.on")].map(x=>x.dataset.k);
-  const nR=done().length;
-  h.actual=a;h.truth=truth;btn.disabled=true;msg.className="msg";msg.textContent="进化中…";
-
-  // 一、识别进化：每个关键词的门槛 + 误报漏报统计
-  const R=new Set(h.keys),T=new Set(truth),fp=[],fn=[];
-  new Set([...R,...T]).forEach(k=>{
-    const r=S.rs[k]||(S.rs[k]={tp:0,fp:0,fn:0}),t=S.th[k]??0.5;
-    if(R.has(k)&&T.has(k))r.tp++;
-    else if(R.has(k)){r.fp++;fp.push(k);S.th[k]=Math.min(0.9,t+0.08)}
-    else{r.fn++;fn.push(k);S.th[k]=Math.max(0.15,t-0.08)}
-  });
-  const uni=new Set([...R,...T]).size;
-  h.recAcc=uni?[...R].filter(k=>T.has(k)).length/uni:1;
-
-  // 二、播放量 + 点赞率进化：用真实关键词学权重；前几轮学得快，后面稳下来
-  const locT=local(truth),n=Math.max(1,truth.length),lr=Math.max(0.15,0.7/(nR+1));
-  const e=Math.log(a.like/locT.like),ev=Math.log(views/locT.views);
-  truth.forEach(k=>{S.w[k]=clamp((S.w[k]||0)+0.12*e/Math.sqrt(n),-0.8,0.8);S.wv[k]=clamp((S.wv[k]||0)+0.1*ev/Math.sqrt(n),-1.5,1.5)});
-  S.bias.like+=lr*e;S.bias.views+=lr*ev;
-  if(a.bounce)S.bias.bounce+=0.2*(logit(a.bounce)-logit(locT.bounce));
-  if(a.comp)S.bias.comp+=0.2*(logit(a.comp)-logit(locT.comp));
-  if(a.inter)S.bias.ir+=0.2*(Math.log(a.inter/locT.like)-S.bias.ir);
-  if(h.llm){
-    const mix=(act,l,m,al)=>{const eL=Math.abs(Math.log(act/l)),eM=Math.abs(Math.log(act/m));S[al]=clamp(S[al]+0.25*(eM/(eL+eM+1e-9)-S[al]),.1,.8)};
-    mix(a.like,h.loc.like,h.llm.like,"alpha");
-    S.bias.llm+=0.3*Math.log(a.like/(h.llm.like*Math.exp(S.bias.llm)));
-    if(h.llm.views){mix(views,h.loc.views,h.llm.views,"alphaV");S.bias.llmv+=0.3*Math.log(views/(h.llm.views*Math.exp(S.bias.llmv)))}
-  }
-  save(`公布答案：播放预测${num(h.final.views)}/实际${num(views)}，点赞预测${num(pl(h))}/实际${num(likes)}（误差${pc0(likeErr(h))}）`);
-
-  // 三、复盘：能看图就带着原图复盘，改写识别经验和流量经验
-  try{
-    const ref=TH[h.id];
-    const p=`复盘一次 furry 作品的看图识别与流量预测${ref?"（附该作品画面）":""}。
-模型标出：${h.keys.join("、")||"无"}
-作者校正后的真实关键词：${truth.join("、")||"无"}
-误报：${fp.join("、")||"无"}；漏报：${fn.join("、")||"无"}
-预测：播放${num(h.final.views)}，点赞率${pct(h.final.like)}，点赞${num(pl(h))}${h.llm&&h.llm.similar?"；当时认为最像："+h.llm.similar:""}
-实际：播放${views}，点赞率${pct(a.like)}，点赞${likes}
-账号近期真实数据：${done().slice(-8).map(x=>x.actual.views+"/"+x.actual.likes).join("；")}
-现有识别经验：\n${list(S.vrules)}\n现有流量经验：\n${list(S.rules)}
-任务：1) 针对误报漏报，写出能让模型下次不再犯的具体视觉判定标准（例如“颜色杂乱”=画面出现4种以上互不协调的主色）。2) 针对播放量和点赞的偏差，写出流量规律。两类经验各合并去重，每类不超过 10 条、每条不超过 45 字。只输出 JSON：{"lesson":"一句话总结","vision_rules":[""],"rules":[""]}`;
-    const content=ref?[{type:"text",text:p},{type:"image_url",image_url:{url:ref}}]:p;
-    const j=parseJ(await chat(ref?"vis":"txt",[{role:"system",content:"你是严谨的复盘分析师，只输出 JSON。"},{role:"user",content}],0.3));
-    h.lesson=j.lesson;
-    if(Array.isArray(j.vision_rules))S.vrules=j.vision_rules.slice(0,10).map(String);
-    if(Array.isArray(j.rules))S.rules=j.rules.slice(0,10).map(String);
-  }catch(err){h.lesson="（复盘失败："+err.message+"，权重和门槛已更新）"}
-  save("复盘：更新识别经验和流量经验");renderPending();
-}
-
-// ---------- 记忆库页 ----------
-function line(id,vals,fmt,fixedMax){
-  const W=400,H=140,P=22;
-  if(!vals.length){$(id).innerHTML=`<text x="200" y="70" text-anchor="middle" fill="#999" font-size="12">暂无数据</text>`;return}
-  const mx=fixedMax||Math.max(.01,...vals),X=i=>P+(vals.length===1?.5:i/(vals.length-1))*(W-2*P),Y=v=>H-P-(v/mx)*(H-2*P);
-  const ma=vals.map((_,i)=>avg(vals.slice(Math.max(0,i-4),i+1)));
-  $(id).innerHTML=`<line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#ebebeb"/><text x="2" y="${P}" font-size="10" fill="#999">${fmt(mx)}</text><text x="2" y="${H-P}" font-size="10" fill="#999">0</text>
-  <polyline fill="none" stroke="#056DE8" stroke-width="2" points="${ma.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>${vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="#a9cdf8"/>`).join("")}`;
-}
-function renderLog(){
-  const d=done(),L=d.slice(-5);
-  $("stats").innerHTML=[[d.length,"已学习的轮数"],[pc0(avg(L.map(likeErr))),"近 5 轮点赞数误差"],[pc0(avg(L.map(viewErr))),"近 5 轮播放量误差"],[pc0(avg(L.map(h=>h.recAcc))),"近 5 轮识别准确率"]].map(([b,s])=>`<div class="m"><b>${b}</b><span>${s}</span></div>`).join("");
-  line("c1",d.map(likeErr),x=>(x*100).toFixed(0)+"%");line("c2",d.map(h=>h.recAcc),x=>"100%",1);
-  const fill=(id,a)=>$(id).innerHTML=a.length?a.map(r=>`<li>${esc(r)}</li>`).join(""):'<span class="muted">公布第一条答案后开始积累。</span>';
-  fill("vrules",S.vrules);fill("rules",S.rules);
-  if(document.activeElement!==$("defs"))$("defs").value=S.defs;
-  const wc=Object.keys(S.w).map(k=>[k,S.w0[k],S.w[k]]).filter(x=>Math.abs(x[2]-x[1])>0.003).sort((a,b)=>Math.abs(b[2]-b[1])-Math.abs(a[2]-a[1])).slice(0,15);
-  $("wtab").innerHTML=wc.length?`<table><tr><th>关键词</th><th>初始</th><th>现在</th></tr>${wc.map(x=>`<tr><td>${esc(x[0])}</td><td>${x[1].toFixed(3)}</td><td>${x[2].toFixed(3)}</td></tr>`).join("")}</table>`:'<span class="muted">还没有变化。</span>';
-  const w=Object.entries(S.rs).filter(([k,r])=>r.fp+r.fn>0).sort((a,b)=>b[1].fp+b[1].fn-a[1].fp-a[1].fn).slice(0,10);
-  $("wrong").innerHTML=w.length?`<table><tr><th>关键词</th><th>误报</th><th>漏报</th><th>当前门槛</th></tr>${w.map(([k,r])=>`<tr><td>${esc(k)}</td><td>${r.fp}</td><td>${r.fn}</td><td>${(S.th[k]??.5).toFixed(2)}</td></tr>`).join("")}</table>`:"还没有数据。";
-  $("recent").innerHTML=S.history.length?`<table><tr><th>时间</th><th>预测播放</th><th>实际播放</th><th>预测点赞</th><th>实际点赞</th><th>点赞误差</th></tr>${S.history.slice(-20).reverse().map(h=>`<tr><td>${esc(h.t)}</td><td>${num(h.final.views)}</td><td>${h.actual?num(h.actual.views):"待公布"}</td><td>${num(pl(h))}</td><td>${h.actual?num(h.actual.likes):"待公布"}</td><td>${h.actual?pc0(likeErr(h)):"—"}</td></tr>`).join("")}</table>`:"还没有预测。";
-}
-$("saveDefs").onclick=()=>{S.defs=$("defs").value.trim();save("更新关键词说明")};
-$("rst").onclick=()=>{if(confirm("清空全部记忆并重新开始？GitHub 上的文件也会被覆盖（历史提交仍可找回）。")){const c=S.cfg;S=fresh();S.cfg=c;TH={};saveTh();save("重置记忆库");renderPending();renderLog()}};
-
-fillCfg();boot();
 </script>
-</body>
-</html>
+<script>
+const art=[ACC.u(0),ACC.u(1),ACC.u(2),ACC.u(3),ACC.u(4),ACC.u(5),ACC.u(6),ACC.u(7),ACC.u(8),ACC.u(9),ACC.u(10),ACC.u(11)],pages=[{"c":1,"cond":null,"name":"","t":"我第一次跟奇说话，是为了请她把我的歌删掉。"},{"c":1,"cond":null,"name":"","t":"那天下大雨，车上只有我、司机，和后排一把竖起来的透明伞。我一路唱到副歌，伞后头伸出一只白爪子。"},{"c":1,"cond":null,"name":"奇","t":"等一下。刚才那句，能不能再唱一遍？"},{"c":1,"cond":null,"name":"我","t":"……你从哪儿开始听的？"},{"c":1,"cond":null,"name":"奇","t":"从你拿校服擦座位开始。"},{"c":1,"cond":null,"name":"","t":"她把伞放倒。那两朵粉花我认得。开学才转来我们班的，坐讲台旁边，收数学作业的时候老把我漏了。"},{"c":1,"cond":null,"name":"","t":"她两只爪子捧着一支录音笔。红灯一闪一闪。"},{"c":1,"cond":null,"name":"我","t":"删了吧。咱们班还有我在乎的人。"},{"c":1,"cond":null,"name":"奇","t":"谁啊？"},{"c":1,"cond":null,"name":"我","t":"四十六个人。算上班主任。"},{"c":1,"cond":null,"name":"","t":"奇噗地笑了。她往里挪了一点，把书包从旁边的座位上抱起来。"},{"c":1,"cond":null,"name":"奇","t":"你自己听。雨刷这边的胶条掉了，每回刮到头就叫一声。你跟它合唱呢。","opts":["坐下，接过左耳机","蹲在过道上听一耳朵"],"q":0},{"c":1,"cond":[0,0],"name":"","t":"她把耳机线从领口一点点拽出来。还带着体温。我没敢戴实，怕听见自己的声音。"},{"c":1,"cond":[0,1],"name":"","t":"车一拐弯，我差点跪下去。她揪着我的书包带，把我拎到她旁边坐好。"},{"c":1,"cond":null,"name":"","t":"嗒，吱。嗒，吱。然后是我那句荡气回肠的「留——下——来——」。那个「来」字，连拐了三个弯。"},{"c":1,"cond":null,"name":"奇","t":"你听，它也跑调。"},{"c":1,"cond":null,"name":"我","t":"笑成这样还录得稳，挺专业的。"},{"c":1,"cond":null,"name":"奇","t":"我报了学校广播站。周五要交一段咱们这儿的声音。老师说，别再交海浪了。"},{"c":1,"cond":null,"name":"我","t":"那你把我剪掉，只留雨刷。"},{"c":1,"cond":null,"name":"奇","t":"行。你跟我去剪吧，我还没学会。"},{"c":1,"cond":null,"name":"我","t":"你怎么知道我会？"},{"c":1,"cond":null,"name":"奇","t":"你家开复印店的呀。"},{"c":1,"cond":null,"name":"","t":"我看着她。她好像也觉得这两件事不太挨着，低头拨弄了半天录音笔的挂绳。"},{"c":1,"cond":null,"name":"奇","t":"其实我一个人不敢去。广播站在老楼，女厕所门口那盏灯老闪。"},{"c":1,"cond":null,"name":"","t":"报站器响了。白沙路。我家那块掉了个「口」的「彩色复印」从窗前滑过去。"},{"c":1,"cond":null,"name":"奇","t":"你不下吗？"},{"c":1,"cond":null,"name":"我","t":"……再坐一站。你教我认认这几个键。"},{"c":1,"cond":null,"name":"","t":"下一站隔着一座跨海桥。我撑着一把开了花的折叠伞，走了三十五分钟才到家。"},{"c":1,"cond":null,"name":"","t":"晚上我收到一条好友申请。验证消息只有四个字。"},{"c":1,"cond":null,"name":"奇","t":"明天别跑。"},{"c":2,"cond":null,"name":"","t":"广播站那盏灯，拧紧就好了。剪录音这件事就费了点劲。"},{"c":2,"cond":null,"name":"","t":"我们花了三个午休，才弄明白为什么耳机里有声，导出来一片死寂。第四天，奇往调音台上贴了一排小纸条。"},{"c":2,"cond":null,"name":"","t":"第一张写着「开」。第二张写着「别碰」。剩下七张全写着「问一下他」。"},{"c":2,"cond":null,"name":"我","t":"你别太相信我。上回能响，是我拿膝盖撞了一下桌子。"},{"c":2,"cond":null,"name":"奇","t":"那我改成「叫他来撞」。"},{"c":2,"cond":null,"name":"","t":"她干活时耳朵特别忙。外头有脚步声就转过去，等人走远了又转回来。脑袋倒是一动不动。"},{"c":2,"cond":null,"name":"","t":"我把饭盒打开，拿筷子挑走茄子。她头也没回，直接把自己的饭盒往我这边推了五厘米。"},{"c":2,"cond":null,"name":"奇","t":"放这儿。鸡腿分我一口。"},{"c":2,"cond":null,"name":"我","t":"你顺走我不爱吃的，还要收钱啊？"},{"c":2,"cond":null,"name":"奇","t":"你把红烧汁全拌进饭里了。我吃白茄子？"},{"c":2,"cond":null,"name":"","t":"我给她夹了半只。她拿爪背蹭了蹭鼻尖，按下播放。"},{"c":2,"cond":null,"name":"","t":"先是关车门的两声短铃。硬币掉进投币箱，滚了好久。司机喊，阿婆你慢点，不急。接着下起雨来。"},{"c":2,"cond":null,"name":"","t":"我那嗓子没了。空出来的几秒，能听见有人在玻璃上写字，指尖很涩，一笔一画。"},{"c":2,"cond":null,"name":"我","t":"写什么呢？"},{"c":2,"cond":null,"name":"奇","t":"你猜。","opts":["「救命，有人唱歌。」","「奇，到此一游。」"],"q":1},{"c":2,"cond":[1,0],"name":"奇","t":"字太多。我写到「命」就该下车了。"},{"c":2,"cond":[1,1],"name":"奇","t":"我写自己的名字干嘛，又不用交卷。"},{"c":2,"cond":null,"name":"","t":"她把那几秒单独截出来，文件名敲了个「等毕业再说」。我伸手去抢鼠标，被她拿尾巴扫了一脸毛。"},{"c":2,"cond":null,"name":"","t":"那天中午，食堂的喇叭头一回没播英语听力。"},{"c":2,"cond":null,"name":"","t":"雨声响起来的时候，有人放下饭碗去关窗。奇趴在广播站的窗台上往下看，乐得两只脚一晃一晃。"},{"c":2,"cond":null,"name":"奇","t":"你看，真有人上当了。"},{"c":2,"cond":null,"name":"我","t":"以后想干这个？"},{"c":2,"cond":null,"name":"奇","t":"嗯。我想去给电影录声音。就是片尾滚得特别快，你得按暂停才能找到的那种人。"},{"c":2,"cond":null,"name":"我","t":"行。以后看电影我坐最后一排，散场了也不挡人家。"},{"c":2,"cond":null,"name":"","t":"她转过来，盯着我看了一会儿。"},{"c":2,"cond":null,"name":"奇","t":"我考北城那家学校。坐火车要一天一夜。"},{"c":2,"cond":null,"name":"我","t":"北城也有电影院吧。"},{"c":2,"cond":null,"name":"奇","t":"有吧。"},{"c":2,"cond":null,"name":"我","t":"那不得了。"},{"c":2,"cond":null,"name":"","t":"十七岁的时候，我真心觉得这就算把事情商量好了。"},{"c":3,"cond":null,"name":"","t":"考完最后一门，班里在传毕业册。奇在我的「最想对你说的话」下面，端端正正写了一行小字。"},{"c":3,"cond":null,"name":"奇","t":"周六早上八点，帮我妈搬两箱桃。穿旧鞋。"},{"c":3,"cond":null,"name":"","t":"我照办了。到了早市才知道，她妈根本不在这儿卖桃，托她买的也就两斤。"},{"c":3,"cond":null,"name":"奇","t":"你不写得像个正事，我怕你起不来。"},{"c":3,"cond":null,"name":"我","t":"那两箱呢？"},{"c":3,"cond":null,"name":"奇","t":"我一紧张，量词用错了。"},{"c":3,"cond":null,"name":"","t":"她在摊子前蹲下，挨个闻过去。摊主往她手里塞了个顶尖红透的，她立马举到我眼前。"},{"c":3,"cond":null,"name":"奇","t":"这个像不像你跑完八百米？"},{"c":3,"cond":null,"name":"我","t":"那你拿旁边那个，长毛的像你。"},{"c":3,"cond":null,"name":"","t":"她真的买了这两个。又折回去挑了两个硬的，说搁到明天刚好。"},{"c":3,"cond":null,"name":"","t":"往桥下走的时候，她忽然问我，还记不记得我们第一次一起坐车的第二天。"},{"c":3,"cond":null,"name":"我","t":"记得。你说你不吃早饭。我带了桃子，结果你也带了。"},{"c":3,"cond":null,"name":"奇","t":"我那天把你说要给我带桃子的事，回家跟我妈讲了两遍。吃饭讲一遍，洗碗又讲一遍。"},{"c":3,"cond":null,"name":"奇","t":"她一开始没听懂，以为我想吃。第二天一早，她买了一兜子回来，塞我书包里。"},{"c":3,"cond":null,"name":"奇","t":"以前转学，最烦的就是放学。前桌问后桌明天还在老地方见吗，我一边收书包一边偷听。"},{"c":3,"cond":null,"name":"奇","t":"我连老地方在哪儿都不知道。"},{"c":3,"cond":null,"name":"","t":"她用指甲掐掉桃子上碰坏的一小块，放进嘴里。"},{"c":3,"cond":null,"name":"奇","t":"那天终于轮到我回家说，明天有人等我。结果我妈光听见桃子了。"},{"c":3,"cond":null,"name":"","t":"卖鱼的三轮车从背后挤过来。我拉了她一把，车都骑到街口了，她还抓着我的袖子。"},{"c":3,"cond":null,"name":"我","t":"奇，今晚放烟花。老地方见？"},{"c":3,"cond":null,"name":"奇","t":"哪个老地方？"},{"c":3,"cond":null,"name":"我","t":"你挑。往后就算咱们的。"},{"c":3,"cond":null,"name":"","t":"她腾出一只爪子，指了指桥那头的防波堤。接着把袋子给了我。"},{"c":3,"cond":null,"name":"奇","t":"你提一下。手心都是汗，塑料袋抓不牢了。"},{"c":3,"cond":null,"name":"","t":"我刚换到右手，她就牵住了我空出来的左手。"},{"c":3,"cond":null,"name":"奇","t":"走吧。你走慢点。"},{"c":4,"cond":null,"name":"","t":"下午六点，奇在电话里说，今晚的事可不可以当没发生过。"},{"c":4,"cond":null,"name":"","t":"我怔了半天。她在那头急得直跺脚。"},{"c":4,"cond":null,"name":"奇","t":"我说早上！说反了！我意思是，早上牵手那个，今晚能不能重来一次？"},{"c":4,"cond":null,"name":"","t":"所以我们俩到了防波堤，先各自把手规规矩矩搁在膝盖上。中间留出一个拳头那么宽的位置。"},{"c":4,"cond":null,"name":"","t":"她分给我一只耳机。里面又在下雨。"},{"c":4,"cond":null,"name":"奇","t":"你上回问我，车窗上写了什么。"},{"c":4,"cond":null,"name":"奇","t":"你名字。班上发新书，你领了就走，名字还空着。我想试一下最后一个字怎么写。"},{"c":4,"cond":null,"name":"我","t":"你往我书上写过字？"},{"c":4,"cond":null,"name":"奇","t":"你回去翻翻。封底，铅笔，很小。"},{"c":4,"cond":null,"name":"","t":"第一颗烟花上天了。奇仰起脸，小声地从三数到一。"},{"c":4,"cond":null,"name":"","t":"她算得准极了。天上那声巨响，刚好把接下来那句话盖得严严实实。"},{"c":4,"cond":null,"name":"我","t":"喂，这可不能算。你得挑个我能听见的时候。"},{"c":4,"cond":null,"name":"奇","t":"那你先说。我要听着差不多，我就点头。","opts":["「奇，我喜欢你。想做你对象。」","「我想八十岁了还跟你分一副耳机。」"],"q":2},{"c":4,"cond":[2,0],"name":"奇","t":"差不多。我没说后半句。……后半句也行。"},{"c":4,"cond":[2,1],"name":"奇","t":"那可不行。八十岁了，咱俩得一人一个助听器。"},{"c":4,"cond":null,"name":"","t":"她挪过来，把下巴搁在我肩上。一只耳朵被我的脸压得折了角，弹起来，啪地抽了我一下。"},{"c":4,"cond":null,"name":"奇","t":"我喜欢你。"},{"c":4,"cond":null,"name":"奇","t":"听清楚了吗？刚刚没响吧？"},{"c":4,"cond":null,"name":"我","t":"听清了。现在轮到你点头。"},{"c":4,"cond":null,"name":"","t":"她认认真真点了一下，鼻尖碰到我的脸。停了两秒，又凑过来，在刚才碰到的地方轻轻亲了一口。"},{"c":4,"cond":null,"name":"","t":"一晚上三百多发烟花，后来我一发都没看见。"},{"c":4,"cond":null,"name":"","t":"回家我翻出那本数学书。封底写了六遍我的名字，从大到小。最小的那一行后面，悄悄跟着一个「奇」。"},{"c":5,"cond":null,"name":"","t":"大学录取通知书寄到店里时，我爸拿去过了两遍塑封机。好在塑封的是复印件。"},{"c":5,"cond":null,"name":"","t":"我的学校离家四站路。奇考上了北城。她妈也在那边找到了活，把这边租的房子退了。"},{"c":5,"cond":null,"name":"","t":"我们本来约好开学前一起去北城找房。出发前十天，我爸在给客人装订标书的时候，忽然拿不住那把小锤子了。"},{"c":5,"cond":null,"name":"","t":"等他能扶着栏杆走到走廊尽头，奇已经在收最后一箱东西。"},{"c":5,"cond":null,"name":"奇","t":"叔叔今天能自己吃饭了吗？"},{"c":5,"cond":null,"name":"我","t":"能。还嫌我妈做的菜咸。说得慢，得罪人倒挺快。"},{"c":5,"cond":null,"name":"","t":"奇笑了一下，把一截缠成死结的耳机线递给我。"},{"c":5,"cond":null,"name":"奇","t":"我妈说她可以自己去。我在这边读一年，明年再考，正好房东还没把钥匙收走。"},{"c":5,"cond":null,"name":"我","t":"你去年冬天，五点起床去码头录汽笛，手冻裂了，按录音键还渗血。你再来一遍？"},{"c":5,"cond":null,"name":"奇","t":"我知道。我就是想听你说句舍不得。"},{"c":5,"cond":null,"name":"","t":"我低下头。胶带边缘粘在一起，抠来抠去，怎么也找不到开头。","opts":["把胶带放下，抱住她","说出昨晚偷偷做的事"],"q":3},{"c":5,"cond":[3,0],"name":"我","t":"我舍不得。你再不说话，我就要把这卷胶带抠烂了。"},{"c":5,"cond":[3,1],"name":"我","t":"我昨晚查了北城到这儿所有的车。还看了沿途每一站，想找个咱俩周末能见面的地方。"},{"c":5,"cond":[3,1],"name":"奇","t":"找到了吗？"},{"c":5,"cond":[3,1],"name":"我","t":"找到了。在隧道里。"},{"c":5,"cond":null,"name":"","t":"奇把脑袋埋到我怀里。过了一会儿，我听见她闷闷地问，寒假回来还能不能住我家。"},{"c":5,"cond":null,"name":"我","t":"能。我睡店里，你睡我屋。就是晚上十二点对面烧烤店要收摊，动静大。"},{"c":5,"cond":null,"name":"奇","t":"那正好。我要一份烤茄子。"},{"c":5,"cond":null,"name":"","t":"她拿记号笔在箱子上画了一颗茄子。又在旁边写，欠一份，回来要。"},{"c":6,"cond":null,"name":"","t":"票买得晚，两张卧铺分在车厢两头。奇跑去跟人换了一次，回来告诉我，没换成，人家也想跟对象挨着。"},{"c":6,"cond":null,"name":"","t":"她把靠窗那块玻璃擦了又擦。隔着窗户，我听不见她说什么，只看见她急得在包里乱翻。"},{"c":6,"cond":null,"name":"","t":"电话响了。"},{"c":6,"cond":null,"name":"奇","t":"左边。你往左站一点，我这边有道划痕，正好在你眼睛上。"},{"c":6,"cond":null,"name":"我","t":"这样呢？"},{"c":6,"cond":null,"name":"奇","t":"嗯。别再动了。"},{"c":6,"cond":null,"name":"","t":"乘务员开始收站台上的小凳子。我忽然想起来，昨晚背了好几遍的那几句话，一句都还没说。"},{"c":6,"cond":null,"name":"我","t":"奇，你在那边要是过得特别好，别不好意思跟我说啊。"},{"c":6,"cond":null,"name":"奇","t":"你也是。叔叔要是走得不好，别每次都叫他在走得最好的那一段拍视频。我看得出来，老是同一盆绿萝。"},{"c":6,"cond":null,"name":"","t":"车身轻轻一震。她抬起爪子，肉垫在玻璃上按出一个淡淡的印子。我伸手去对，隔了半个站台，怎么都对不齐。"},{"c":6,"cond":null,"name":"奇","t":"我有点害怕。"},{"c":6,"cond":null,"name":"我","t":"我也怕。"},{"c":6,"cond":null,"name":"奇","t":"那你多跟我说会儿话。说到出城好不好？"},{"c":6,"cond":null,"name":"","t":"我跟着走了几步，又跑了一段。最后我停在白线里头，望着车尾，开始给她念站台自动售货机里的东西。"},{"c":6,"cond":null,"name":"","t":"矿泉水，茉莉花茶，花生牛奶。花生牛奶卖完了。第三排有个面包卡在弹簧里。"},{"c":6,"cond":null,"name":"奇","t":"你拍它左边一下。上回我妈买水也卡了。"},{"c":6,"cond":null,"name":"","t":"她已经看不见我了，还在电话里陪我把那个面包弄出来。"},{"c":7,"cond":null,"name":"","t":"第一年，我们最擅长一起吃饭。两边各煮一碗面，手机靠在醋瓶上。她吃得慢，我就拿筷子在碗里假装捞。"},{"c":7,"cond":null,"name":"","t":"第二年，她开始跟组实习。我白天上课，放学替我妈看店。她收工的时候，我常常已经趴在裁纸机边上睡着了。"},{"c":7,"cond":null,"name":"","t":"那晚她连拨了三个电话。我吓得碰翻了半盒回形针。"},{"c":7,"cond":null,"name":"奇","t":"下雪了！我把手机伸出去，你听。"},{"c":7,"cond":null,"name":"","t":"我听了二十秒。除了楼下有人倒垃圾，什么也没听见。"},{"c":7,"cond":null,"name":"奇","t":"是吧？我也是今天才知道，雪下得这么大，居然一点动静都没有。"},{"c":7,"cond":null,"name":"","t":"屏幕里她抱着膝盖，鼻子冻得通红。背后那张单人床上，摆着我上次寄去的丑得要命的桃子抱枕。"},{"c":7,"cond":null,"name":"奇","t":"你看我今天发的照片了没？"},{"c":7,"cond":null,"name":"我","t":"看了。那个拿奖的片子，字幕上有你。我给我爸放大印了一张，贴收银台了。"},{"c":7,"cond":null,"name":"奇","t":"那是昨天的。"},{"c":7,"cond":null,"name":"","t":"我往上翻了好几屏。她今天给我发了一张手背的照片。被话筒杆夹了一下，肿起一条紫印。"},{"c":7,"cond":null,"name":"我","t":"……疼不疼？"},{"c":7,"cond":null,"name":"奇","t":"现在不疼了。下午疼的时候特别想跟你说。打字打到一半，你说有客人，我就把后面删了。"},{"c":7,"cond":null,"name":"我","t":"下次你就直接打过来。"},{"c":7,"cond":null,"name":"奇","t":"你上次也是这么说的。我打了，你接了。你叫我把文件发邮箱，黑白两毛，彩色一块。"},{"c":7,"cond":null,"name":"","t":"我俩笑了半天。笑着笑着，她把脸藏进被子里。"},{"c":7,"cond":null,"name":"奇","t":"我知道你累。可有时候我也挺坏的。我会想，今天能不能一个来复印的人都没有啊。"},{"c":7,"cond":null,"name":"我","t":"我还盼过你们导演拉肚子呢。"},{"c":7,"cond":null,"name":"奇","t":"他今天真拉了。我们提前两个钟头下班。"},{"c":7,"cond":null,"name":"","t":"隔着一千八百公里，我们捂着嘴，怕把各自屋里的人笑醒。"},{"c":7,"cond":null,"name":"","t":"那晚谁都没挂。天快亮的时候，我迷迷糊糊听见她喊我的名字。"},{"c":7,"cond":null,"name":"奇","t":"你往那边睡一点，给我留个地方。"},{"c":7,"cond":null,"name":"","t":"我真的往墙边挪了挪。"},{"c":8,"cond":null,"name":"","t":"卷帘门升到一半，底下先钻进来一袋包子，然后是奇笑得眯成两条缝的眼睛。"},{"c":8,"cond":null,"name":"奇","t":"抓到了！说好七点开门，你迟到了十五分钟。老板呢？我要投诉。"},{"c":8,"cond":null,"name":"","t":"我爸在里间听见了，扶着柜子出来，口齿不清地说了声「扣钱」。她笑得差点把豆浆洒在机器上。"},{"c":8,"cond":null,"name":"","t":"那次她回来，行李箱里带了两份简历。本地电视台一份，婚庆公司一份。她想试试毕业以后留在这儿。"},{"c":8,"cond":null,"name":"","t":"我们提前过了七天那种日子。"},{"c":8,"cond":null,"name":"","t":"她去面试，我在店里接单。晚上两个人沿着菜市场往家走。她买了两只一模一样的碗，在我的碗底画了个叉。"},{"c":8,"cond":null,"name":"奇","t":"打碎了好找你赔。"},{"c":8,"cond":null,"name":"","t":"第三天，我们为了谁去倒厨余垃圾猜拳。她出不了剪刀，输了两局，气得连桶带垃圾都拿了出去。"},{"c":8,"cond":null,"name":"","t":"我偷偷跟在后面。她在楼梯间里打电话。"},{"c":8,"cond":null,"name":"奇","t":"老师，我能去。嗯，山里也能去。我有防风罩。您先别把我划掉行吗？我明晚之前一定给您答复。"},{"c":8,"cond":null,"name":"","t":"我退回柜台，把已经锁上的抽屉又开了一遍。"},{"c":8,"cond":null,"name":"","t":"第二天，婚庆公司打来电话。底薪两千六，包午饭，试用三个月。主要的活是周末站在音箱边上，等司仪说「有请」就按播放。"},{"c":8,"cond":null,"name":"奇","t":"其实也行。台上要是有人哭，我还能给他配点雨。"},{"c":8,"cond":null,"name":"我","t":"山里那个，拍什么的？"},{"c":8,"cond":null,"name":"","t":"她愣了愣，把包子放回袋子里。"},{"c":8,"cond":null,"name":"奇","t":"候鸟。要从它们筑巢一直录到小鸟会飞。三个月。老师说给我单独署名。"},{"c":8,"cond":null,"name":"","t":"她跟我讲了快四十分钟，怎么把麦克风藏在树洞里，怎么骗过一只特别警觉的鸟。豆浆上结起一层薄皮。"},{"c":8,"cond":null,"name":"我","t":"你现在就回电话吧。我怕再听下去我也想去。"},{"c":8,"cond":null,"name":"","t":"她握着手机，在门口站了半天，回头问我。"},{"c":8,"cond":null,"name":"奇","t":"你有没有哪怕一次，想自私一点，把我留下来？"},{"c":8,"cond":null,"name":"我","t":"有。昨儿晚上我在楼梯上站了好久。想把路由器拔了。"},{"c":8,"cond":null,"name":"奇","t":"笨。我用的流量。"},{"c":8,"cond":null,"name":"","t":"第七天，她把围巾落在了店里。这次是故意的。她说下回就不用带那么多东西了。"},{"c":9,"cond":null,"name":"","t":"毕业以后，我也试过搬去北城。"},{"c":9,"cond":null,"name":"","t":"我妈找了个熟人顶班。我带了一箱衣服，去北城一家图文公司做排版。房子在地铁尽头，开门得先把折叠床竖起来。"},{"c":9,"cond":null,"name":"","t":"交完押金，银行卡还剩四百二十块。奇跟我站在空屋子里吃了顿泡面，吃到一半，她突然开始鼓掌。"},{"c":9,"cond":null,"name":"奇","t":"恭喜咱俩，终于可以只洗一个锅了！"},{"c":9,"cond":null,"name":"","t":"那个秋天我第一次去片场接她。隔了道铁丝网，她一眼就看见我，把话筒杆举得老高，像要撑着它跳过来。"},{"c":9,"cond":null,"name":"奇","t":"你怎么来啦？今天不加班？"},{"c":9,"cond":null,"name":"我","t":"调休。走，看电影去。我买了最后一排。"},{"c":9,"cond":null,"name":"","t":"那是她录的第一部公映的电影。开场前她上了三次厕所，最后一趟回来，紧张得坐到了我后面那级台阶上。"},{"c":9,"cond":null,"name":"","t":"片尾，她的名字在银幕上只停了两秒。我没拍到。"},{"c":9,"cond":null,"name":"奇","t":"别翻手机了。还没完。"},{"c":9,"cond":null,"name":"","t":"黑场里传来一声很远的汽笛。两长一短，尾音有点破。是我们家门口六点开出去的那艘渡轮。"},{"c":9,"cond":null,"name":"奇","t":"导演说，缺个回家的声音。我给他听了十几个港口，他挑了咱家的。"},{"c":9,"cond":null,"name":"","t":"散场灯亮了。保洁阿姨绕过我们，把整排座位都扫完了。我还坐在那里，眼睛酸得睁不开。"},{"c":9,"cond":null,"name":"","t":"那周六，顶班的叔叔给我发了一张店铺转让的照片。问我，门口那张纸，是我妈自己贴的吗？"},{"c":9,"cond":null,"name":"","t":"我打回去才知道，我爸夜里起床摔了一跤。我妈一个人扶不动，索性抱着他，在瓷砖上坐到天亮。"},{"c":9,"cond":null,"name":"","t":"她说，店卖了也好。找个带电梯的小房子。你们俩头一年在外面，别老惦记着往家寄钱。"},{"c":9,"cond":null,"name":"","t":"我跟奇算了一晚上。房租、护工、药费、转让费。算到后来，奇把自己那支录音笔也写了上去。","opts":["把录音笔那一行划掉","合上本子，去给她热饭"],"q":4},{"c":9,"cond":[4,0],"name":"我","t":"你把吃饭的家伙卖了，下个月咱俩吃什么？"},{"c":9,"cond":[4,1],"name":"奇","t":"饭都热过两遍了。你坐下吧，我不写了。"},{"c":9,"cond":null,"name":"奇","t":"要不我们先回去。你把店撑起来，我再找。婚庆那家老板还在给我朋友圈点赞呢。"},{"c":9,"cond":null,"name":"我","t":"你上回跟我说过的。你最怕以后每次听见别人拍的片子，都会算一算，那时候自己本来能在哪儿。"},{"c":9,"cond":null,"name":"奇","t":"我也怕你以后看见你爸，就想起那天晚上他在地上坐了多久。"},{"c":9,"cond":null,"name":"","t":"我们在北城一共住了四十一天。退房那天，房东说押金不退。奇跟他吵到最后，替我讨回来半个月。"},{"c":10,"cond":null,"name":"","t":"又过了一年。奇回来拿围巾。我们在店门口吃完两份烤茄子，坐上了末班车。"},{"c":10,"cond":null,"name":"","t":"这趟车是环线。按理说，坐一个钟头，就能回到上车的地方。"},{"c":10,"cond":null,"name":"奇","t":"我今天去过那家婚庆公司了。"},{"c":10,"cond":null,"name":"我","t":"嗯。"},{"c":10,"cond":null,"name":"奇","t":"搬了。现在卖瓷砖。里面那个大姐特别热情，问我婚房多大，想铺什么颜色的。"},{"c":10,"cond":null,"name":"奇","t":"我说四十来平吧。她还给我倒了杯茶。"},{"c":10,"cond":null,"name":"","t":"我们确实看过一套四十来平的房子。在地图上。她连冰箱开门会不会撞到墙都算好了。"},{"c":10,"cond":null,"name":"奇","t":"我在里面坐了半个小时。我居然特别想把那块绿色的砖买回来。就一块。我想看看咱家卫生间是什么样儿的。"},{"c":10,"cond":null,"name":"","t":"她把围巾拉到鼻尖。窗玻璃里，两只耳朵慢慢地垂下去。"},{"c":10,"cond":null,"name":"奇","t":"我下个月跟组，合同签了两年。外景跑完还得回北城做后期。"},{"c":10,"cond":null,"name":"我","t":"我知道。你上次发来的合同，最后一页漏签了，记得补。"},{"c":10,"cond":null,"name":"奇","t":"你怎么还看得这么仔细啊。"},{"c":10,"cond":null,"name":"","t":"她眼泪一下子掉下来。我从兜里摸出纸，抖开，是白天印废了的一张送货单。"},{"c":10,"cond":null,"name":"奇","t":"我们是不是……就到这儿了？"},{"c":10,"cond":null,"name":"","t":"司机踩了一脚刹车。她照旧先伸爪子拦在我胸前，怕我磕到前排的椅背。","opts":["「再等两年呢？」","「我不想跟你分开。」"],"q":5},{"c":10,"cond":[5,0],"name":"奇","t":"两年前你来北城，箱子里带的还是夏天的衣服。你说到了冬天，咱俩一起去买。"},{"c":10,"cond":[5,0],"name":"奇","t":"后来你回去，我每年入冬都想，今年总能一起去买件衣服了吧。"},{"c":10,"cond":[5,1],"name":"奇","t":"我也不想。我昨晚还查了这边招录音的。搜出来三条，两条是喊我去给楼盘录广告，还有一条是我自己发的求职。"},{"c":10,"cond":null,"name":"","t":"她用送货单没印字的那一面擦眼睛。纸太硬，眼角都擦红了。"},{"c":10,"cond":null,"name":"奇","t":"我现在接到好活儿，第一件事是看日历。要是跟见你的日子撞上，我就坐在那儿想，怎么跟你说你才不难过。"},{"c":10,"cond":null,"name":"我","t":"我也是。我爸上个月能自己走到桥头了。我特别高兴，拿起手机才发现，上一句我还在跟你说，等他能走了，我就来。"},{"c":10,"cond":null,"name":"我","t":"可我还是走不开。店里欠的账要还，我妈下个月要动手术。我都不敢再讲下个月了。"},{"c":10,"cond":null,"name":"奇","t":"你别讲了。我一听就又想等。"},{"c":10,"cond":null,"name":"","t":"车窗上起了雾。她伸出一根指头，慢慢地写我的名字。最后一笔，跟数学书封底那行小字一样，拖得好长。"},{"c":10,"cond":[1,0],"name":"奇","t":"当年你说我写的是「救命，有人唱歌」。你唱歌是真难听啊。"},{"c":10,"cond":[1,1],"name":"奇","t":"当年你猜我写的是「奇，到此一游」。其实后来我也在旁边写了个奇。你看，就在这儿。"},{"c":10,"cond":null,"name":"广播","t":"下一站，白沙路。请带好随身物品，从后门下车。"},{"c":10,"cond":null,"name":"我","t":"再坐一站？"},{"c":10,"cond":null,"name":"奇","t":"你还记得第一次吗？下车以后，你打着那把破伞往回走。我在对面车上都看见了。"},{"c":10,"cond":null,"name":"奇","t":"我一直想跟你说，桥底下有条近路。又怕你知道了，以后就不陪我坐了。"},{"c":10,"cond":null,"name":"","t":"车停了。后门打开。她把我的手翻过来，爪垫贴着我的掌心，像那年隔着火车窗没能对准的那一下。"},{"c":10,"cond":null,"name":"奇","t":"今天不坐了。你回去吧。"},{"c":10,"cond":null,"name":"我","t":"奇。那我们……分手了。"},{"c":10,"cond":null,"name":"","t":"她点了点头。点完就哭出了声。"},{"c":10,"cond":null,"name":"","t":"我下了车。一直到门合上，她还留着身边那个空位，书包紧紧抱在怀里。"},{"c":11,"cond":null,"name":"","t":"后来，奇没有再回来找我。我也没去北城。"},{"c":11,"cond":null,"name":"","t":"我们最后一次联系，是她来问我，那两只碗是什么牌子的。她那只磕掉一个角，想配一只。"},{"c":11,"cond":null,"name":"","t":"我翻过碗底。除了她画的那个叉，什么都没有。"},{"c":11,"cond":null,"name":"","t":"上个月，老教学楼要拆。广播站的学弟把硬盘里的东西分年份发回了校友群。"},{"c":11,"cond":null,"name":"","t":"我在一堆课间操音乐里找到了「等毕业再说」。点开才发现，那是个文件夹。"},{"c":11,"cond":null,"name":"","t":"最后一段叫「补录」。日期是看完烟花的第二天。风很大，海边有个卖冰棍的骑着车从我们旁边过去。"},{"c":11,"cond":null,"name":"录音·奇","t":"采访一下这位同学。昨天正式谈恋爱了，今天感觉怎么样？"},{"c":11,"cond":null,"name":"录音·我","t":"有点渴。你别把话筒塞我嘴里。"},{"c":11,"cond":null,"name":"","t":"她笑得上气不接下气。我把音量调低了一点。店里没人，我还是下意识往门口看了一眼。"},{"c":11,"cond":null,"name":"录音·奇","t":"那你有什么话，要留给以后听这段录音的我们吗？"},{"c":11,"cond":null,"name":"录音·我","t":"有。你俩现在赶紧出门，去楼下买根冰棍。绿豆的。记得给她撕开，她老撕不好。"},{"c":11,"cond":null,"name":"录音·奇","t":"你怎么知道以后我还跟你在一块儿啊？"},{"c":11,"cond":null,"name":"","t":"很长一段风声。我以为录音到这儿就结束了，正要去按暂停。"},{"c":11,"cond":null,"name":"录音·我","t":"啊？那你在哪儿？"},{"c":11,"cond":null,"name":"","t":"我听见十七岁的自己又问了一遍。声音慌得很，像她刚刚真的走丢了。"},{"c":11,"cond":null,"name":"录音·奇","t":"在这儿呢。"},{"c":11,"cond":null,"name":"录音·奇","t":"哎，往哪儿看呀。我在你旁边呢。"}],chap=[[],["雨刷坏了一根","高三 · 三月","17:42　海岸环线"],["午休试听","高三 · 四月","12:26　旧教学楼"],["四个桃子","高三 · 六月","08:15　桥西早市"],["第一声烟花","毕业那晚","20:10　防波堤"],["封箱胶带","八月末","18:30　奇的房间"],["隔着一层玻璃","八月三十一日","09:06　南站"],["不挂电话","异地第二年","00:47　北城初雪"],["试住七天","异地第三年","07:15　白沙路"],["北城有电影院","异地第四年","16:50　外景地"],["再坐一站","第五年 · 冬","21:38　海岸环线"],["等毕业再说","七年后","14:12　旧录音"]];
+const $=id=>document.getElementById(id),key='qi.seaside.final.v2'
+let i=-1,ans=[],song=true,ac,beat=0,auto=false,timer,scene=-1,save,showPic=0
+try{save=JSON.parse(localStorage.getItem(key))}catch{}
+function music(){
+if(!song)return
+if(!ac){ac=new AudioContext();setInterval(play,535)}
+ac.resume();play()
+}
+function note(m,l,g){let a=ac.createOscillator(),b=ac.createGain(),s=ac.currentTime;a.frequency.value=440*2**((m-69)/12);a.connect(b);b.connect(ac.destination);b.gain.setValueAtTime(.0001,s);b.gain.exponentialRampToValueAtTime(g,s+.04);b.gain.exponentialRampToValueAtTime(.0001,s+l);a.start();a.stop(s+l)}
+function play(){if(!song||document.hidden||i>=pages.length)return
+let dark=scene>=5&&scene!==8,base=(dark?[45,41,48,43,45,41,38,40]:[41,43,40,45,41,43,48,48])[Math.floor(beat/8)%8],k=beat%8
+if(k===0)note(base,4,.044)
+if(k%2===0)note(base+[12,19,[45,40,38].includes(base)?15:16,19][k/2],2,.027)
+let melody=(dark?[76,0,72,71,69,0,0,0,0,69,72,0,67,0,0,0,64,67,0,72,71,0,67,0,62,0,0,0,0,0,0,0]:[69,72,0,76,0,72,0,0,71,0,74,0,67,0,0,0,67,71,72,0,76,0,0,0,0,72,71,0,69,0,0,0])[beat%32]
+if(melody&&beat%64<32)note(melody,2.2,.032);beat++}
+function bg(n){if(n===scene)return;scene=n;let a=$('pic'),b=$('over');if(scene===0){a.src=art[n];b.style.opacity=0;return}if(+b.style.opacity===1){a.src=art[n];b.style.opacity=0}else{b.src=art[n];b.style.opacity=1}}
+function off(){auto=false;clearTimeout(timer);$('auto').classList.remove('on');$('auto').textContent='自动'}
+function schedule(){clearTimeout(timer);if(auto&&pages[i]&&!pages[i].opts)timer=setTimeout(()=>advance(),1350+98*pages[i].t.length)}
+function render(){
+clearTimeout(timer)
+let p=pages[i],home=i<0
+$('game').className=home?'home':'';$('title').hidden=!home;$('resume').hidden=!save||!pages[save.i]
+$('box').hidden=$('tools').hidden=$('home').hidden=!p;$('finish').hidden=i!==pages.length
+$('track').style.width=(i+1)/pages.length*100+'%'
+if(!p){off();if(home){bg(0);$('stamp').textContent='海岸环线　 /　白沙路'}return}
+bg(p.c);let [title,date,place]=chap[p.c]
+$('stamp').textContent=String(p.c).padStart(2,'0')+'　'+title+'　 /　'+date
+$('place').textContent=place;$('name').textContent=p.name||'独白';$('line').textContent=p.t;$('choices').replaceChildren()
+$('next').hidden=!!p.opts;$('prev').disabled=!i
+p.opts?.forEach((t,j)=>{let b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();advance(j)};$('choices').append(b)})
+save={i,ans:[...ans]};try{localStorage.setItem(key,JSON.stringify(save))}catch{}
+schedule()}
+function step(d){do{i+=d}while(pages[i]?.cond&&ans[pages[i].cond[0]]!==pages[i].cond[1]);render()}
+function advance(j){if(!pages[i])return;if(pages[i].opts){if(j===undefined)return;ans[pages[i].q]=j}step(1)}
+$('start').onclick=()=>{ans=[];i=0;render();music()}
+$('resume').onclick=()=>{i=save.i;ans=[...save.ans];render();music()}
+$('sound').onclick=()=>{song=!song;$('sound').textContent=song?'♫　音乐开':'♫　音乐关';if(song)music();else ac?.suspend()}
+$('auto').onclick=()=>{if(auto)return off();auto=true;$('auto').classList.add('on');$('auto').textContent='暂停';schedule()}
+$('home').onclick=$('return').onclick=()=>{i=-1;render()}
+$('prev').onclick=()=>{off();if(i>0)step(-1)}
+$('hide').onclick=()=>{off();$('game').classList.add('pure')}
+$('next').onclick=()=>advance()
+$('game').onclick=e=>{if(e.target.closest('button'))return;if($('game').classList.contains('pure'))$('game').classList.remove('pure');else advance()}
+document.onkeydown=e=>{if(e.repeat||!pages[i])return;if($('game').classList.contains('pure')){$('game').classList.remove('pure');return}if([' ','Enter','ArrowRight'].includes(e.key)){e.preventDefault();advance()}if(e.key==='ArrowLeft')$('prev').click();if(e.key==='1'||e.key==='2')$('choices').children[+e.key-1]?.click()}
+render()
+</script></html>
