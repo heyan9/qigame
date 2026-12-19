@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Furry 影厅 · 看图猜点赞</title>
+<style>
+:root{--ink:#121212;--sub:#646464;--line:#ebebeb;--blue:#056DE8;--blue-d:#0457b9;--tint:#f2f7fe;--red:#f1403c;--ok:#1a9d55}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0;color:var(--blue)}header span{color:var(--sub);font-size:13px}
+header .out{margin-left:auto;background:none;border:0;color:var(--sub);cursor:pointer;font-size:13px}
+nav{display:flex;gap:4px;margin:14px 0}
+nav button{background:none;border:0;padding:8px 14px;font-size:15px;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:var(--blue);border-color:var(--blue);font-weight:600}
+.card{border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 6px}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+textarea,input{width:100%;border:1px solid #d3d3d3;border-radius:4px;padding:8px 10px;font:inherit;background:#fff}
+textarea:focus,input:focus{outline:2px solid #b9d6fb;border-color:var(--blue)}
+textarea{min-height:80px;resize:vertical}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:4px;padding:8px 18px;font-size:15px;cursor:pointer}
+.btn:hover{background:var(--blue-d)}.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:var(--tint);color:var(--blue)}.btn.ghost:hover{background:#e0edfd}
+#login{max-width:360px;margin:12vh auto 0}
+#drop{border:2px dashed #b9d6fb;border-radius:8px;background:var(--tint);padding:34px 16px;text-align:center;color:var(--blue);cursor:pointer}
+#drop.over{background:#e0edfd;border-color:var(--blue)}
+#drop small{display:block;color:var(--sub);margin-top:4px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs img{height:84px;border-radius:4px;border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #d3d3d3;border-radius:14px;padding:2px 10px;font-size:13px;cursor:pointer;user-select:none;background:#fff}
+.chip.p.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.n.on{background:var(--red);border-color:var(--red);color:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media(max-width:760px){.row{grid-template-columns:1fr}}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.m{background:var(--tint);border-radius:6px;padding:10px 12px}
+.m b{display:block;font-size:22px;color:var(--blue)}.m span{font-size:12px;color:var(--sub)}
+.m.big{background:var(--blue)}.m.big b,.m.big span{color:#fff}
+canvas{width:100%;display:block;margin-top:12px}
+.legend{font-size:12px;color:var(--sub);display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.muted{color:var(--sub);font-size:13px}
+.hist{display:flex;gap:12px}.hist>img,.hist>.ph{width:84px;height:84px;object-fit:cover;border-radius:4px;flex:none;background:var(--tint)}
+.hist .body{flex:1;min-width:0}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.tag{display:inline-block;background:var(--tint);color:var(--blue);border-radius:3px;padding:0 6px;font-size:12px;margin:2px 4px 2px 0}
+.tag.n{background:#fdeceb;color:var(--red)}
+.msg{font-size:13px;color:var(--sub);min-height:20px;margin-top:8px}.err{color:var(--red)}
+#sync{font-size:13px;color:var(--ok)}#sync.err{color:var(--red)}
+ol.rules{padding-left:20px;margin:0}
+section{display:none}section.on{display:block}
+details{margin-top:8px}summary{cursor:pointer;color:var(--blue);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+</style>
+</head>
+<body>
+
+<div id="login" class="card" hidden>
+  <h1 style="margin-bottom:6px">Furry 影厅</h1><div class="muted">这个 Worker 设了管理员密码，请登录。</div>
+  <label>账号</label><input id="lgUser" value="admin" autocomplete="username">
+  <label>密码</label><input id="lgPass" type="password" autocomplete="current-password">
+  <p><button class="btn" id="lgBtn" style="width:100%">登录</button></p>
+  <div class="msg" id="lgMsg"></div>
+</div>
+
+<div class="wrap" id="app">
+<header><h1>Furry 影厅</h1><span>丢图或视频进来，它直接看画面猜播放量和点赞；你公布答案，它就学一步</span><button class="out" id="out" hidden>退出登录</button></header>
+<nav id="nav">
+  <button data-t="predict" class="on">预测</button><button data-t="reveal">公布答案</button><button data-t="log">记忆库</button><button data-t="cfg">模型</button>
+</nav>
+
+<section id="predict" class="on">
+  <div class="card">
+    <div id="drop">把图片或视频拖到这里<small>也可以点击选择，或直接 Ctrl+V 粘贴。多张图会当作同一条图文；视频会自动抽 6 帧。</small></div>
+    <input type="file" id="pick" accept="image/*,video/*" multiple hidden>
+    <div class="thumbs" id="thumbs"></div>
+    <label>补充说明（选填：发布时间、文案、平台等）</label><input id="note">
+    <p><button class="btn" id="goBtn">看图并预测</button></p>
+    <div class="msg" id="pMsg"></div>
+  </div>
+  <div id="result"></div>
+</section>
+
+<section id="reveal"><div class="card"><h2>公布答案</h2><div class="muted">填真实播放量和点赞数（口径请保持一致，建议统一用发布 24 小时后的数据），再校正它认错的关键词。这条作品之后还会被当作「参考作品」，让它下次对着真图比较。互动率按（点赞+评论+转发+收藏）÷播放量算。</div></div><div id="pending"></div></section>
+
+<section id="log">
+  <div class="card"><h2>记忆库</h2><div id="sync">—</div><div class="muted" id="repoLink"></div></div>
+  <div class="metrics" id="stats"></div>
+  <div class="row" style="margin-top:14px">
+    <div class="card"><h2>点赞数误差</h2><div class="muted">越低越准</div><svg id="c1" viewBox="0 0 400 140" style="width:100%"></svg></div>
+    <div class="card"><h2>关键词识别准确率</h2><div class="muted">越高越准</div><svg id="c2" viewBox="0 0 400 140" style="width:100%"></svg></div>
+  </div>
+  <div class="card"><h2>识别经验（会写进下次的看图提示）</h2><ol class="rules" id="vrules"></ol></div>
+  <div class="card"><h2>流量经验（会写进下次的预测）</h2><ol class="rules" id="rules"></ol></div>
+  <div class="card"><h2>关键词说明（你来写，它会照着认）</h2>
+    <div class="muted">写你自己才懂的词，例如：爪=画面里能看到爪垫；母=主角是母兽。</div>
+    <textarea id="defs"></textarea><p><button class="btn ghost" id="saveDefs">保存说明</button></p></div>
+  <div class="card"><h2>权重变化最大的关键词</h2><div id="wtab"></div></div>
+  <div class="card"><h2>最容易认错的关键词</h2><div id="wrong" class="muted"></div></div>
+  <div class="card"><h2>最近的预测与答案</h2><div id="recent"></div></div>
+  <p><button class="btn ghost" id="rst">重置全部记忆</button></p>
+</section>
+
+<section id="cfg"><div id="cfgBox"></div></section>
+</div>
+
+<script>
+const API="https://furry.icemare7.workers.dev";
+const DEF="deepseek-ai/DeepSeek-V4.1-Flash-1017";
+const POS=[["高亮",74,77],["单人",70,76],["简单易学",62,82],["可爱动作",60,87],["撞色亮色的",50,74],["颜色不跳",49,86],["不同寻常的动作",46,83],["高饱和和高亮",37,78],["画风有亮点",34,74],["故事性",34,71],["大胆",23,61],["歌曲应景",19,84],["全装",19,63],["互动性",18,72],["全屏9比16",18,94],["性吸引力",16,88],["胖太",16,75],["爪",15,93],["强张力",15,73],["母",12,92],["独特事件",12,67],["私房",11,91],["萌蠢",11,100],["学校",9,67],["流量主角",8,63],["私房互动视频",6,67],["动画",4,75],["萌坏",4,75],["单图",2,50],["地点流量",1,0]];
+const NEG=[["不突出",71,76],["颜色杂乱",63,78],["不明所以的场景动作",61,69],["自以为很帅",61,69],["音乐不好/伤感/过激",43,72],["画面阴暗",40,73],["完成度低",32,66],["画面主角不够简单完整",29,79],["动作太常见",29,66],["审美疲劳",28,82],["节奏太慢",20,80],["没有露爪",18,67],["多人",17,65],["没有直入主题",15,87],["毛不好看",15,53],["半装",14,64],["中文歌",14,79],["饱和度过低",11,82],["拍摄模糊",11,82],["跳的不好",5,60],["ai",4,50],["多动症",3,33],["没有阴影",2,100],["过度后期",2,0],["单图(反)",1,0]];
+const ALL=[...POS.map(x=>"+"+x[0]),...NEG.map(x=>"-"+x[0])];
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const sig=x=>1/(1+Math.exp(-x)),logit=p=>{p=clamp(p,1e-4,1-1e-4);return Math.log(p/(1-p))};
+const pct=x=>(x*100).toFixed(1)+"%",num=x=>Math.round(x).toLocaleString();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nm=k=>k.slice(1);
+const list=a=>a.length?a.map((r,i)=>(i+1)+". "+r).join("\n"):"（暂无）";
+
+// ---------- 记忆 ----------
+function initW(){
+  const w={};
+  [[1,POS],[-1,NEG]].forEach(([s,l])=>l.forEach(([k,n,a])=>{
+    const b=clamp(0.12+(a-65)/100*0.6,0.03,0.35)*(0.5+0.5*Math.min(1,n/60));
+    w[(s>0?"+":"-")+k]=+(s*b).toFixed(4)}));
+  return w;
+}
+function fresh(){const w=initW(),wv={};Object.keys(w).forEach(k=>wv[k]=+(w[k]*2).toFixed(4));
+  return{savedAt:0,w,w0:{...w},wv,th:{},rs:{},bias:{like:Math.log(0.05),bounce:logit(0.45),comp:logit(0.18),ir:Math.log(1.6),llm:0,views:Math.log(3000),llmv:0},alpha:0.35,alphaV:0.35,rules:[],vrules:[],defs:"",history:[],cfg:{vis:{base:"",model:DEF},txt:{base:"",model:DEF}}}}
+let S=fresh();
+function adopt(d){const f=fresh();S=Object.assign(f,d);S.bias=Object.assign(f.bias,d.bias||{});S.wv=Object.assign(f.wv,d.wv||{});S.w=Object.assign(f.w,d.w||{});S.w0=Object.assign(f.w0,d.w0||{});
+  const c=d.cfg||{};S.cfg={vis:Object.assign({},f.cfg.vis,c.vis),txt:Object.assign({},f.cfg.txt,c.txt)}}
+try{const c=JSON.parse(localStorage.getItem("furry.mem"));if(c)adopt(c)}catch(e){}
+let TH={};try{TH=JSON.parse(localStorage.getItem("furry.th")||"{}")}catch(e){}
+function saveTh(){const ids=Object.keys(TH);if(ids.length>60)ids.slice(0,ids.length-60).forEach(k=>delete TH[k]);try{localStorage.setItem("furry.th",JSON.stringify(TH))}catch(e){}}
+let KEYS={vis:"",txt:""};try{KEYS=Object.assign(KEYS,JSON.parse(localStorage.getItem("furry.keys")))}catch(e){}
+let TOK=localStorage.getItem("furry.tok")||"",INFO={repo:"",branch:"main"};
+
+// ---------- 请求 / 可选登录 ----------
+function showLogin(){$("login").hidden=false;$("app").hidden=true}
+async function api(path,opt={}){
+  opt.headers=Object.assign({"Content-Type":"application/json"},TOK?{Authorization:"Bearer "+TOK}:{},opt.headers||{});
+  const r=await fetch(API+"/"+path,opt);
+  if(r.status===401){showLogin();throw new Error("需要登录")}
+  return r;
+}
+async function login(){
+  $("lgBtn").disabled=true;$("lgMsg").className="msg";$("lgMsg").textContent="登录中…";
+  try{
+    const r=await fetch(API+"/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user:$("lgUser").value.trim(),pass:$("lgPass").value})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+    TOK=j.token;localStorage.setItem("furry.tok",TOK);$("lgPass").value="";$("login").hidden=true;$("app").hidden=false;boot();
+  }catch(e){$("lgMsg").className="msg err";$("lgMsg").textContent="失败："+e.message}
+  $("lgBtn").disabled=false;
+}
+$("lgBtn").onclick=login;$("lgPass").onkeydown=e=>{if(e.key==="Enter")login()};
+$("out").onclick=()=>{localStorage.removeItem("furry.tok");TOK="";loaded=false;showLogin()};
+
+// ---------- 实时同步到 GitHub ----------
+let loaded=false,pushing=false,dirty=false,pendMsg="",pushT;
+function setSync(t,bad){const e=$("sync");e.textContent=t;e.className=bad?"err":""}
+function save(msg){
+  S.savedAt=Date.now();
+  try{localStorage.setItem("furry.mem",JSON.stringify(S))}catch(e){}
+  if(msg)pendMsg=msg;
+  clearTimeout(pushT);pushT=setTimeout(push,700);setSync("待同步到 GitHub…");
+}
+async function push(){
+  if(!loaded)return;
+  if(pushing){dirty=true;return}
+  pushing=true;const m=pendMsg||"更新记忆";pendMsg="";
+  try{
+    const r=await api("memory",{method:"PUT",body:JSON.stringify({state:S,md:toMD(),msg:m})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+    setSync("已同步到 GitHub · "+new Date().toLocaleTimeString("zh-CN"));
+  }catch(e){setSync("同步失败："+e.message+"（下次保存会重试）",true)}
+  pushing=false;if(dirty){dirty=false;push()}
+}
+async function boot(){
+  if(TOK)$("out").hidden=false;
+  setSync("正在读取 GitHub 上的记忆…");
+  try{const r=await api("info");if(r.ok)INFO=await r.json()}catch(e){if(e.message==="需要登录")return}
+  try{
+    const r=await api("memory");const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);
+    loaded=true;
+    if(!d)save("初始化记忆库");
+    else if(d.savedAt>S.savedAt){adopt(d);localStorage.setItem("furry.mem",JSON.stringify(S));setSync("已从 GitHub 读取记忆")}
+    else if(d.savedAt<S.savedAt)save("同步本地记忆");
+    else setSync("记忆已是最新");
+  }catch(e){if(e.message==="需要登录")return;setSync("读取失败，暂不同步："+e.message,true)}
+  $("repoLink").innerHTML=INFO.repo?`在 GitHub 上查看：<a href="https://github.com/${esc(INFO.repo)}/blob/${esc(INFO.branch)}/memory/MEMORY.md" target="_blank">memory/MEMORY.md</a>`:"";
+  fillCfg();renderPending();renderLog();
+}
+
+// ---------- 统计 / 记忆文件 ----------
+const done=()=>S.history.filter(h=>h.actual);
+const pl=h=>h.final.views*h.final.like;
+const likeErr=h=>Math.abs(h.actual.likes-pl(h))/Math.max(1,h.actual.likes);
+const viewErr=h=>Math.abs(h.actual.views-h.final.views)/Math.max(1,h.actual.views);
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const pc0=x=>x==null?"—":(x*100).toFixed(0)+"%";
+function toMD(){
+  const d=done(),L=d.slice(-5);
+  const wc=Object.keys(S.w).map(k=>[k,S.w0[k],S.w[k]]).filter(x=>Math.abs(x[2]-x[1])>0.003).sort((a,b)=>Math.abs(b[2]-b[1])-Math.abs(a[2]-a[1])).slice(0,15);
+  const wr=Object.entries(S.rs).filter(([k,r])=>r.fp+r.fn>0).sort((a,b)=>b[1].fp+b[1].fn-a[1].fp-a[1].fn).slice(0,10);
+  const c=s=>String(s||"").replace(/\|/g,"/").replace(/\n/g," ");
+  return`# Furry 影厅 · 记忆库
+
+> 自动生成，每次预测或公布答案后实时同步。最后更新：${new Date().toLocaleString("zh-CN")}
+
+## 总览
+- 已学习轮数：${d.length}（总预测 ${S.history.length}）
+- 近 5 轮点赞数误差：${pc0(avg(L.map(likeErr)))}
+- 近 5 轮播放量误差：${pc0(avg(L.map(viewErr)))}
+- 近 5 轮关键词识别准确率：${pc0(avg(L.map(h=>h.recAcc)))}
+- 本地关键词模型话语权：点赞率 ${(S.alpha*100).toFixed(0)}%，播放量 ${(S.alphaV*100).toFixed(0)}%（其余由看图模型决定）
+- 账号播放量基线（本地估计）：${num(Math.exp(S.bias.views))}
+- 看图模型：${S.cfg.vis.model}（${S.cfg.vis.base||"魔搭默认"}）；文字模型：${S.cfg.txt.model}（${S.cfg.txt.base||"魔搭默认"}）
+
+## 识别经验
+${S.vrules.length?S.vrules.map((r,i)=>`${i+1}. ${r}`).join("\n"):"（暂无）"}
+
+## 流量经验
+${S.rules.length?S.rules.map((r,i)=>`${i+1}. ${r}`).join("\n"):"（暂无）"}
+
+## 关键词说明（管理员填写）
+${S.defs||"（暂无）"}
+
+## 权重变化最大的关键词
+${wc.length?"| 关键词 | 初始 | 现在 |\n|---|---|---|\n"+wc.map(x=>`| ${c(x[0])} | ${x[1].toFixed(3)} | ${x[2].toFixed(3)} |`).join("\n"):"（暂无）"}
+
+## 最容易认错的关键词
+${wr.length?"| 关键词 | 误报 | 漏报 | 当前门槛 |\n|---|---|---|---|\n"+wr.map(([k,r])=>`| ${c(k)} | ${r.fp} | ${r.fn} | ${(S.th[k]??.5).toFixed(2)} |`).join("\n"):"（暂无）"}
+
+## 最近 20 轮
+| 时间 | 预测播放 | 实际播放 | 预测点赞 | 实际点赞 | 点赞误差 | 识别准确率 | 总结 |
+|---|---|---|---|---|---|---|---|
+${S.history.slice(-20).reverse().map(h=>h.actual?`| ${c(h.t)} | ${num(h.final.views)} | ${num(h.actual.views)} | ${num(pl(h))} | ${num(h.actual.likes)} | ${pc0(likeErr(h))} | ${pc0(h.recAcc)} | ${c(h.lesson)} |`:`| ${c(h.t)} | ${num(h.final.views)} | 待公布 | ${num(pl(h))} | 待公布 | — | — | |`).join("\n")}
+`;
+}
+
+// ---------- 导航 ----------
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t));
+  if(b.dataset.t==="reveal")renderPending();if(b.dataset.t==="log")renderLog();
+});
+
+// ---------- 模型设置 ----------
+const SLOTS=[["vis","看图模型","负责直接看画面：认关键词、猜播放量和点赞。必须是支持图片输入的多模态模型。默认值是 "+DEF+"，如果它不能看图，请换成多模态模型（例如魔搭的 Qwen-VL 系列，或智谱 glm-4.5v）。"],["txt","文字模型","负责赛后复盘总结，纯文字模型即可。"]];
+$("cfgBox").innerHTML=SLOTS.map(([s,t,h])=>`<div class="card"><h2>${t}</h2><div class="muted">${h}</div>
+<label>接口地址（OpenAI 兼容格式，以 /v4 或 /v1 结尾；留空 = 魔搭 ModelScope）</label><input id="${s}Base" placeholder="https://api-inference.modelscope.cn/v1">
+<label>API Key（留空 = 用 Worker 里配置的魔搭 Token。只存在这个浏览器里，不会同步到 GitHub）</label><input id="${s}Key" type="password" autocomplete="off">
+<label>模型名</label><input id="${s}Model">
+<p><button class="btn ghost" data-pre="${s}:zhipu">套用智谱</button> <button class="btn ghost" data-pre="${s}:ms">套用魔搭默认</button> <button class="btn" data-save="${s}">保存</button> <button class="btn ghost" data-test="${s}">测试</button></p><div class="msg" id="${s}Msg"></div></div>`).join("");
+function fillCfg(){SLOTS.forEach(([s])=>{$(s+"Base").value=S.cfg[s].base;$(s+"Model").value=S.cfg[s].model;$(s+"Key").value=KEYS[s]||""})}
+function readCfg(s){S.cfg[s]={base:$(s+"Base").value.trim(),model:$(s+"Model").value.trim()||DEF};KEYS[s]=$(s+"Key").value.trim();localStorage.setItem("furry.keys",JSON.stringify(KEYS))}
+document.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{
+  const [s,p]=b.dataset.pre.split(":");
+  $(s+"Base").value=p==="zhipu"?"https://open.bigmodel.cn/api/paas/v4":"";
+  $(s+"Model").value=p==="zhipu"?(s==="vis"?"glm-4.5v":"glm-4.6"):DEF;
+  $(s+"Msg").className="msg";$(s+"Msg").textContent=p==="zhipu"?"已套用智谱，请填入智谱的 API Key 后保存。":"已套用魔搭默认，Key 可留空。";
+});
+document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const s=b.dataset.save;readCfg(s);save("更换"+(s==="vis"?"看图":"文字")+"模型："+S.cfg[s].model);$(s+"Msg").className="msg";$(s+"Msg").textContent="已保存。"});
+document.querySelectorAll("[data-test]").forEach(b=>b.onclick=async()=>{
+  const s=b.dataset.test,m=$(s+"Msg");readCfg(s);m.className="msg";m.textContent="测试中…";
+  try{
+    if(s==="vis"){
+      const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d");g.fillStyle="#e22";g.fillRect(0,0,64,64);
+      const t=await chat("vis",[{role:"user",content:[{type:"text",text:"这张图主要是什么颜色？一个词回答。"},{type:"image_url",image_url:{url:c.toDataURL("image/jpeg",.8)}}]}],0);
+      m.textContent="连接成功，模型回答："+t.slice(0,40)+"（如果答的是红色，说明它能看图）";
+    }else m.textContent="连接成功，模型回答："+(await chat("txt",[{role:"user",content:"回复：好"}],0)).slice(0,40);
+  }catch(e){m.className="msg err";m.textContent="失败："+e.message}
+});
+
+// ---------- 素材处理 ----------
+let media=[],kind="image",duration=0;
+function toCanvasData(src,w,h,max,q){
+  const r=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");
+  c.width=Math.round(w*r);c.height=Math.round(h*r);c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",q);
+}
+function loadImg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{ok(toCanvasData(i,i.naturalWidth,i.naturalHeight,768,.82));URL.revokeObjectURL(u)};i.onerror=no;i.src=u})}
+function frames(file,n){return new Promise((ok,no)=>{
+  const v=document.createElement("video");v.muted=true;v.preload="auto";v.src=URL.createObjectURL(file);
+  v.onerror=()=>no(new Error("视频无法读取"));
+  v.onloadedmetadata=async()=>{
+    duration=v.duration;const out=[];
+    for(let i=0;i<n;i++){
+      v.currentTime=Math.min(v.duration-0.05,Math.max(0.1,v.duration*(i+0.5)/n));
+      await new Promise(r=>v.onseeked=r);
+      out.push(toCanvasData(v,v.videoWidth,v.videoHeight,640,.8));
+    }
+    URL.revokeObjectURL(v.src);ok(out);
+  };
+})}
+async function addFiles(files){
+  $("pMsg").className="msg";$("pMsg").textContent="读取素材中…";
+  try{
+    const fs=[...files],vid=fs.find(f=>f.type.startsWith("video/"));
+    if(vid){media=await frames(vid,6);kind="video"}
+    else{
+      const imgs=fs.filter(f=>f.type.startsWith("image/")).slice(0,8);
+      if(!imgs.length)throw new Error("只支持图片和视频");
+      media=await Promise.all(imgs.map(loadImg));kind="image";duration=0;
+    }
+    $("thumbs").innerHTML=media.map(m=>`<img src="${m}">`).join("");
+    $("pMsg").textContent=kind==="video"?`视频已抽 ${media.length} 帧（时长 ${duration.toFixed(1)} 秒）。`:`已载入 ${media.length} 张图。`;
+  }catch(e){$("pMsg").className="msg err";$("pMsg").textContent=e.message}
+}
+const drop=$("drop");
+drop.onclick=()=>$("pick").click();
+$("pick").onchange=e=>addFiles(e.target.files);
+["dragenter","dragover"].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("over")}));
+document.addEventListener("drop",e=>{if(e.dataTransfer.files.length&&!$("app").hidden)addFiles(e.dataTransfer.files)});
+document.addEventListener("paste",e=>{const f=[...(e.clipboardData.files||[])];if(f.length&&!$("app").hidden)addFiles(f)});
+
+// ---------- 模型调用 ----------
+async function chat(slot,messages,temp){
+  const c=S.cfg[slot];
+  const r=await api("chat",{method:"POST",body:JSON.stringify({base:c.base,key:KEYS[slot]||"",model:c.model,messages,temperature:temp})});
+  const t=await r.text();
+  if(!r.ok)throw new Error(r.status+" "+t.slice(0,200));
+  const m=JSON.parse(t).choices[0].message.content;
+  return typeof m==="string"?m:m.map(x=>x.text||"").join("");
+}
+function parseJ(t){t=t.replace(/<think>[\s\S]*?<\/think>/g,"");const m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error("模型没有返回 JSON");return JSON.parse(m[0])}
+
+// 一次调用：模型直接看原图 + 最近几条「参考作品（真图+真实结果）」，不再先转成文字
+async function analyze(note){
+  const refs=done().filter(h=>TH[h.id]).slice(-4);
+  const dn=done().slice(-8).map(h=>`${h.actual.views}/${h.actual.likes}`).join("；")||"（暂无，按中小体量账号估）";
+  const head=`你是 furry 圈短视频/图文的流量预测专家。你要直接看画面本身来判断，不要先把画面转述成文字再套关键词——关键词只是辅助标注，播放量和点赞率以你对画面整体观感的判断为准。
+任务：1) 从关键词清单里标出新作品命中的词；2) 模拟 1000 名刷到它的观众，分成 8 个人群，给出每个人群的比例；3) 估计它发布 24 小时后的总播放量。
+关键词清单（+ 正向，- 反向，输出时原样使用带符号的 id）：${ALL.join("、")}
+关键词说明（作者自己的定义）：${S.defs||"（无）"}
+识别经验（来自过去的纠错，务必遵守）：\n${list(S.vrules)}
+流量经验（务必遵守）：\n${list(S.rules)}
+账号近期真实数据（播放/点赞）：${dn}
+${refs.length?"下面先给你几条已经发布过的「参考作品」，附真图和真实结果。请把新作品和它们逐一对比：画面更亮眼就给更高的点赞率和播放量，更弱就更低，并说明最像哪一条。":"目前还没有参考作品，请主要依据经验和账号近期数据。"}`;
+  const parts=[{type:"text",text:head}];
+  refs.forEach((h,i)=>{
+    parts.push({type:"text",text:`【参考作品 R${i+1}】真实结果：播放 ${h.actual.views}，点赞 ${h.actual.likes}（点赞率 ${pct(h.actual.like)}）；作者确认的关键词：${h.truth.join("、")||"无"}。画面：`});
+    parts.push({type:"image_url",image_url:{url:TH[h.id]}});
+  });
+  parts.push({type:"text",text:`【待预测的新作品】${kind==="video"?"视频抽帧，按时间顺序，时长"+duration.toFixed(1)+"秒":"图片"}：${note?"（补充："+note+"）":""}`});
+  media.forEach(m=>parts.push({type:"image_url",image_url:{url:m}}));
+  parts.push({type:"text",text:`输出要求：每个人群给 bounce2s（2秒内划走）、complete（完播）、like（点赞）、interact（点赞+评论+转发+收藏），都是 0 到 1、基于该群全部人数；like ≤ 1-bounce2s，interact ≥ like；8 个人群 size 之和为 1000。hits 里每个词给把握度 c（0到1），没把握不要硬凑。只输出 JSON：
+{"desc":"用60字客观描述画面","hits":[{"k":"+高亮","c":0.9}],"segments":[{"name":"","size":0,"bounce2s":0,"complete":0,"like":0,"interact":0}],"views":0,"similar":"最像哪条参考作品，为什么","reason":"一句话说明最关键的判断依据"}`});
+  const j=parseJ(await chat("vis",[{role:"user",content:parts}],0.5));
+  const hits=(j.hits||[]).filter(h=>S.w[h.k]!==undefined).map(h=>({k:h.k,c:clamp(+h.c||0.5,0,1)}));
+  let llm=null;
+  if(Array.isArray(j.segments)&&j.segments.length){
+    const tot=j.segments.reduce((a,s)=>a+(+s.size||0),0)||1000,g=f=>j.segments.reduce((a,s)=>a+(+s.size||0)*(+s[f]||0),0)/tot;
+    llm={like:clamp(g("like"),0.002,0.5),inter:clamp(g("interact"),0.002,0.8),bounce:clamp(g("bounce2s"),0.05,0.95),comp:clamp(g("complete"),0.01,0.8),views:clamp(+j.views||0,50,5e7)||null,reason:j.reason||"",similar:j.similar||""};
+  }
+  return{desc:j.desc||"",hits,llm};
+}
+function local(keys){
+  const s=keys.reduce((a,k)=>a+(S.w[k]||0),0),sv=keys.reduce((a,k)=>a+(S.wv[k]||0),0);
+  const like=clamp(Math.exp(S.bias.like+s),0.002,0.5);
+  return{like,bounce:clamp(sig(S.bias.bounce-0.5*s),0.05,0.95),comp:clamp(sig(S.bias.comp+0.4*s),0.01,0.8),inter:clamp(like*Math.exp(S.bias.ir),like,0.8),views:clamp(Math.exp(S.bias.views+sv),50,5e7)};
+}
+
+// ---------- 预测 ----------
+$("goBtn").onclick=async()=>{
+  if(!media.length){$("pMsg").className="msg err";$("pMsg").textContent="先拖一张图或一个视频进来。";return}
+  const note=$("note").value.trim();
+  $("goBtn").disabled=true;$("pMsg").className="msg";$("pMsg").textContent="模型正在看图，并和过往作品对比…";
+  try{
+    let rec;
+    try{rec=await analyze(note)}catch(e){if(e.message==="需要登录")throw e;throw new Error(e.message+"（如果这个模型不支持看图，请到「模型」页换一个多模态模型）")}
+    const keys=rec.hits.filter(h=>h.c>=(S.th[h.k]??0.5)).map(h=>h.k);
+    const loc=local(keys),llm=rec.llm;let fin,warn="";
+    if(llm){const a=S.alpha,m=(x,y,b)=>Math.exp(a*Math.log(x)+(1-a)*(Math.log(y)+(b||0)));
+      fin={like:m(loc.like,llm.like,S.bias.llm),inter:m(loc.inter,llm.inter,S.bias.llm),bounce:m(loc.bounce,llm.bounce),comp:m(loc.comp,llm.comp),
+        views:llm.views?Math.exp(S.alphaV*Math.log(loc.views)+(1-S.alphaV)*(Math.log(llm.views)+S.bias.llmv)):loc.views}}
+    else{fin={like:loc.like,inter:loc.inter,bounce:loc.bounce,comp:loc.comp,views:loc.views};warn="模型没有给出观众模拟，这次只用了本地关键词模型。"}
+    fin.inter=Math.max(fin.inter,fin.like);
+    const id=Date.now();
+    TH[id]=await new Promise(r=>{const i=new Image();i.onload=()=>r(toCanvasData(i,i.width,i.height,256,.65));i.src=media[kind==="video"?2:0]});saveTh();
+    const it={id,t:new Date().toLocaleString("zh-CN"),kind,visDesc:rec.desc,note,recog:rec.hits,keys,loc,llm,final:fin,actual:null};
+    S.history.push(it);if(S.history.length>300)S.history.shift();
+    save(`预测 #${S.history.length}：播放约${num(fin.views)}，点赞约${num(pl(it))}`);
+    render(it);$("pMsg").className=warn?"msg err":"msg";$("pMsg").textContent=warn||"预测完成，已记入记忆库。发布后记得回来「公布答案」。";
+  }catch(e){$("pMsg").className="msg err";$("pMsg").textContent="出错："+e.message}
+  $("goBtn").disabled=false;
+};
+function render(it){
+  const f=it.final,tg=k=>`<span class="tag ${k[0]==="-"?"n":""}">${esc(nm(k))}</span>`;
+  $("result").innerHTML=`<div class="card"><h2>预测结果</h2>
+  <div class="metrics">
+   <div class="m big"><b>${num(pl(it))}</b><span>预测点赞数</span></div>
+   <div class="m"><b>${num(f.views)}</b><span>预测播放量</span></div>
+   <div class="m"><b>${pct(f.like)}</b><span>点赞率</span></div><div class="m"><b>${pct(f.inter)}</b><span>互动率</span></div>
+   <div class="m"><b>${pct(f.bounce)}</b><span>2 秒跳出</span></div><div class="m"><b>${pct(f.comp)}</b><span>完播率</span></div></div>
+  <h3>它标出的关键词</h3>${it.keys.map(tg).join("")||'<span class="muted">没标出任何关键词</span>'}
+  ${it.llm&&it.llm.similar?`<p class="muted">和参考作品的对比：${esc(it.llm.similar)}</p>`:""}${it.llm&&it.llm.reason?`<p class="muted">观众席的判断：${esc(it.llm.reason)}</p>`:""}
+  <canvas id="cv"></canvas><div class="legend" id="lg"></div></div>`;
+  dots(f);
+}
+function dots(f){
+  const cv=$("cv"),cols=50,rows=20,sz=14,W=cols*sz,H=rows*sz,d=window.devicePixelRatio||1;
+  cv.width=W*d;cv.height=H*d;cv.style.aspectRatio=W+"/"+H;
+  const g=cv.getContext("2d");g.scale(d,d);const cnt=[0,0,0,0],col=["#d3d3d3","#a9cdf8","#056DE8","#f1403c"];
+  const pl_=clamp(f.like/(1-f.bounce),0,1),pc=clamp(f.comp/(1-f.bounce),0,1);
+  for(let i=0;i<1000;i++){let s=0;if(Math.random()>=f.bounce){s=1;if(Math.random()<pc)s=2;if(Math.random()<pl_)s=3}
+    cnt[s]++;g.fillStyle=col[s];g.beginPath();g.arc((i%cols)*sz+sz/2,Math.floor(i/cols)*sz+sz/2,4.8,0,7);g.fill()}
+  $("lg").innerHTML=["2 秒内划走","看了没看完","看完","点赞"].map((n,i)=>`<span><i style="background:${col[i]}"></i>${n} ${cnt[i]}</span>`).join("")+"<span>（1000 人的随机抽样）</span>";
+}
+
+// ---------- 公布答案 ----------
+document.addEventListener("click",e=>{const c=e.target.closest(".hist .chip");if(c)c.classList.toggle("on")});
+function chipsFor(it){
+  const mk=(l,s)=>l.map(([k])=>{const id=s+k,on=it.keys.includes(id);return`<span class="chip ${s==="+"?"p":"n"} ${on?"on":""}" data-k="${esc(id)}">${esc(k)}</span>`}).join("");
+  return`<details open><summary>校正关键词（亮的是它标的，点一下增删，改成真实情况）</summary><div class="chips" style="margin-top:8px">${mk(POS,"+")}${mk(NEG,"-")}</div></details>`;
+}
+function renderPending(){
+  const l=[...S.history].reverse();
+  if(!l.length){$("pending").innerHTML='<div class="card muted">还没有预测记录。</div>';return}
+  $("pending").innerHTML=l.map(h=>{
+    const im=TH[h.id]?`<img src="${TH[h.id]}">`:'<div class="ph"></div>';
+    const head=`${im}<div class="body"><div class="muted">${esc(h.t)} · ${h.kind==="video"?"视频":"图文"}</div>`;
+    if(h.actual)return`<div class="card hist">${head}<p>播放：预测 <b>${num(h.final.views)}</b> / 实际 <b>${num(h.actual.views)}</b>（误差 ${pc0(viewErr(h))}）<br>点赞：预测 <b>${num(pl(h))}</b> / 实际 <b>${num(h.actual.likes)}</b>（误差 ${pc0(likeErr(h))}）<br>关键词识别准确率 <b>${pc0(h.recAcc)}</b></p>${h.lesson?`<p class="muted">总结：${esc(h.lesson)}</p>`:""}</div></div>`;
+    return`<div class="card hist" data-id="${h.id}">${head}<div>它的预测：播放 <b>${num(h.final.views)}</b>，点赞 <b>${num(pl(h))}</b></div>
+    <div class="g3" style="margin-top:8px">
+     <div><label>实际播放量</label><input data-f="views" type="number"></div><div><label>实际点赞数</label><input data-f="likes" type="number"></div>
+     <div><label>互动率 %（选填）</label><input data-f="inter" type="number" step="0.1"></div><div><label>2 秒跳出 %（选填）</label><input data-f="bounce" type="number" step="0.1"></div>
+     <div><label>完播率 %（选填）</label><input data-f="comp" type="number" step="0.1"></div></div>
+    ${chipsFor(h)}
+    <p><button class="btn" data-go="${h.id}">提交答案并进化</button> <button class="btn ghost" data-del="${h.id}">删除</button></p><div class="msg"></div></div></div>`;
+  }).join("");
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>submit(+b.dataset.go,b));
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("删除这条记录？")){S.history=S.history.filter(h=>h.id!==+b.dataset.del);save("删除一条预测");renderPending()}});
+}
+async function submit(id,btn){
+  const box=btn.closest(".hist"),h=S.history.find(x=>x.id===id),msg=box.querySelector(".msg");
+  const v=n=>{const x=box.querySelector(`[data-f=${n}]`).value;return x===""?null:+x};
+  const views=v("views"),likes=v("likes");
+  if(!views||likes==null||views<=0){msg.className="msg err";msg.textContent="播放量和点赞数必填。";return}
+  const a={views,likes,like:clamp(likes/views,1e-4,0.9)},i=v("inter"),b=v("bounce"),c=v("comp");
+  if(i!=null)a.inter=clamp(i/100,1e-4,.95);if(b!=null)a.bounce=clamp(b/100,.01,.99);if(c!=null)a.comp=clamp(c/100,.005,.95);
+  const truth=[...box.querySelectorAll(".chip.on")].map(x=>x.dataset.k);
+  const nR=done().length;
+  h.actual=a;h.truth=truth;btn.disabled=true;msg.className="msg";msg.textContent="进化中…";
+
+  // 一、识别进化：每个关键词的门槛 + 误报漏报统计
+  const R=new Set(h.keys),T=new Set(truth),fp=[],fn=[];
+  new Set([...R,...T]).forEach(k=>{
+    const r=S.rs[k]||(S.rs[k]={tp:0,fp:0,fn:0}),t=S.th[k]??0.5;
+    if(R.has(k)&&T.has(k))r.tp++;
+    else if(R.has(k)){r.fp++;fp.push(k);S.th[k]=Math.min(0.9,t+0.08)}
+    else{r.fn++;fn.push(k);S.th[k]=Math.max(0.15,t-0.08)}
+  });
+  const uni=new Set([...R,...T]).size;
+  h.recAcc=uni?[...R].filter(k=>T.has(k)).length/uni:1;
+
+  // 二、播放量 + 点赞率进化：用真实关键词学权重；前几轮学得快，后面稳下来
+  const locT=local(truth),n=Math.max(1,truth.length),lr=Math.max(0.15,0.7/(nR+1));
+  const e=Math.log(a.like/locT.like),ev=Math.log(views/locT.views);
+  truth.forEach(k=>{S.w[k]=clamp((S.w[k]||0)+0.12*e/Math.sqrt(n),-0.8,0.8);S.wv[k]=clamp((S.wv[k]||0)+0.1*ev/Math.sqrt(n),-1.5,1.5)});
+  S.bias.like+=lr*e;S.bias.views+=lr*ev;
+  if(a.bounce)S.bias.bounce+=0.2*(logit(a.bounce)-logit(locT.bounce));
+  if(a.comp)S.bias.comp+=0.2*(logit(a.comp)-logit(locT.comp));
+  if(a.inter)S.bias.ir+=0.2*(Math.log(a.inter/locT.like)-S.bias.ir);
+  if(h.llm){
+    const mix=(act,l,m,al)=>{const eL=Math.abs(Math.log(act/l)),eM=Math.abs(Math.log(act/m));S[al]=clamp(S[al]+0.25*(eM/(eL+eM+1e-9)-S[al]),.1,.8)};
+    mix(a.like,h.loc.like,h.llm.like,"alpha");
+    S.bias.llm+=0.3*Math.log(a.like/(h.llm.like*Math.exp(S.bias.llm)));
+    if(h.llm.views){mix(views,h.loc.views,h.llm.views,"alphaV");S.bias.llmv+=0.3*Math.log(views/(h.llm.views*Math.exp(S.bias.llmv)))}
+  }
+  save(`公布答案：播放预测${num(h.final.views)}/实际${num(views)}，点赞预测${num(pl(h))}/实际${num(likes)}（误差${pc0(likeErr(h))}）`);
+
+  // 三、复盘：能看图就带着原图复盘，改写识别经验和流量经验
+  try{
+    const ref=TH[h.id];
+    const p=`复盘一次 furry 作品的看图识别与流量预测${ref?"（附该作品画面）":""}。
+模型标出：${h.keys.join("、")||"无"}
+作者校正后的真实关键词：${truth.join("、")||"无"}
+误报：${fp.join("、")||"无"}；漏报：${fn.join("、")||"无"}
+预测：播放${num(h.final.views)}，点赞率${pct(h.final.like)}，点赞${num(pl(h))}${h.llm&&h.llm.similar?"；当时认为最像："+h.llm.similar:""}
+实际：播放${views}，点赞率${pct(a.like)}，点赞${likes}
+账号近期真实数据：${done().slice(-8).map(x=>x.actual.views+"/"+x.actual.likes).join("；")}
+现有识别经验：\n${list(S.vrules)}\n现有流量经验：\n${list(S.rules)}
+任务：1) 针对误报漏报，写出能让模型下次不再犯的具体视觉判定标准（例如“颜色杂乱”=画面出现4种以上互不协调的主色）。2) 针对播放量和点赞的偏差，写出流量规律。两类经验各合并去重，每类不超过 10 条、每条不超过 45 字。只输出 JSON：{"lesson":"一句话总结","vision_rules":[""],"rules":[""]}`;
+    const content=ref?[{type:"text",text:p},{type:"image_url",image_url:{url:ref}}]:p;
+    const j=parseJ(await chat(ref?"vis":"txt",[{role:"system",content:"你是严谨的复盘分析师，只输出 JSON。"},{role:"user",content}],0.3));
+    h.lesson=j.lesson;
+    if(Array.isArray(j.vision_rules))S.vrules=j.vision_rules.slice(0,10).map(String);
+    if(Array.isArray(j.rules))S.rules=j.rules.slice(0,10).map(String);
+  }catch(err){h.lesson="（复盘失败："+err.message+"，权重和门槛已更新）"}
+  save("复盘：更新识别经验和流量经验");renderPending();
+}
+
+// ---------- 记忆库页 ----------
+function line(id,vals,fmt,fixedMax){
+  const W=400,H=140,P=22;
+  if(!vals.length){$(id).innerHTML=`<text x="200" y="70" text-anchor="middle" fill="#999" font-size="12">暂无数据</text>`;return}
+  const mx=fixedMax||Math.max(.01,...vals),X=i=>P+(vals.length===1?.5:i/(vals.length-1))*(W-2*P),Y=v=>H-P-(v/mx)*(H-2*P);
+  const ma=vals.map((_,i)=>avg(vals.slice(Math.max(0,i-4),i+1)));
+  $(id).innerHTML=`<line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#ebebeb"/><text x="2" y="${P}" font-size="10" fill="#999">${fmt(mx)}</text><text x="2" y="${H-P}" font-size="10" fill="#999">0</text>
+  <polyline fill="none" stroke="#056DE8" stroke-width="2" points="${ma.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>${vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="#a9cdf8"/>`).join("")}`;
+}
+function renderLog(){
+  const d=done(),L=d.slice(-5);
+  $("stats").innerHTML=[[d.length,"已学习的轮数"],[pc0(avg(L.map(likeErr))),"近 5 轮点赞数误差"],[pc0(avg(L.map(viewErr))),"近 5 轮播放量误差"],[pc0(avg(L.map(h=>h.recAcc))),"近 5 轮识别准确率"]].map(([b,s])=>`<div class="m"><b>${b}</b><span>${s}</span></div>`).join("");
+  line("c1",d.map(likeErr),x=>(x*100).toFixed(0)+"%");line("c2",d.map(h=>h.recAcc),x=>"100%",1);
+  const fill=(id,a)=>$(id).innerHTML=a.length?a.map(r=>`<li>${esc(r)}</li>`).join(""):'<span class="muted">公布第一条答案后开始积累。</span>';
+  fill("vrules",S.vrules);fill("rules",S.rules);
+  if(document.activeElement!==$("defs"))$("defs").value=S.defs;
+  const wc=Object.keys(S.w).map(k=>[k,S.w0[k],S.w[k]]).filter(x=>Math.abs(x[2]-x[1])>0.003).sort((a,b)=>Math.abs(b[2]-b[1])-Math.abs(a[2]-a[1])).slice(0,15);
+  $("wtab").innerHTML=wc.length?`<table><tr><th>关键词</th><th>初始</th><th>现在</th></tr>${wc.map(x=>`<tr><td>${esc(x[0])}</td><td>${x[1].toFixed(3)}</td><td>${x[2].toFixed(3)}</td></tr>`).join("")}</table>`:'<span class="muted">还没有变化。</span>';
+  const w=Object.entries(S.rs).filter(([k,r])=>r.fp+r.fn>0).sort((a,b)=>b[1].fp+b[1].fn-a[1].fp-a[1].fn).slice(0,10);
+  $("wrong").innerHTML=w.length?`<table><tr><th>关键词</th><th>误报</th><th>漏报</th><th>当前门槛</th></tr>${w.map(([k,r])=>`<tr><td>${esc(k)}</td><td>${r.fp}</td><td>${r.fn}</td><td>${(S.th[k]??.5).toFixed(2)}</td></tr>`).join("")}</table>`:"还没有数据。";
+  $("recent").innerHTML=S.history.length?`<table><tr><th>时间</th><th>预测播放</th><th>实际播放</th><th>预测点赞</th><th>实际点赞</th><th>点赞误差</th></tr>${S.history.slice(-20).reverse().map(h=>`<tr><td>${esc(h.t)}</td><td>${num(h.final.views)}</td><td>${h.actual?num(h.actual.views):"待公布"}</td><td>${num(pl(h))}</td><td>${h.actual?num(h.actual.likes):"待公布"}</td><td>${h.actual?pc0(likeErr(h)):"—"}</td></tr>`).join("")}</table>`:"还没有预测。";
+}
+$("saveDefs").onclick=()=>{S.defs=$("defs").value.trim();save("更新关键词说明")};
+$("rst").onclick=()=>{if(confirm("清空全部记忆并重新开始？GitHub 上的文件也会被覆盖（历史提交仍可找回）。")){const c=S.cfg;S=fresh();S.cfg=c;TH={};saveTh();save("重置记忆库");renderPending();renderLog()}};
+
+fillCfg();boot();
+</script>
+</body>
+</html>
