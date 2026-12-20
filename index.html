@@ -161,7 +161,32 @@ h1{font-size:clamp(32px,8vh,46px);margin:0 0 8px}
 .flip .shot img{transform-origin:54% 24%}
 @media(min-width:700px) and (min-height:641px){.flip{max-width:min(600px,67vh);margin:auto}.flip .shot{aspect-ratio:2.45}.days{line-height:1.25;margin-top:10px}.flip p{font-size:16px}.flip b{margin-top:10px}.days b{margin:0 0 4px}}
 @media(max-height:550px){.pager{position:static}.flip{padding-bottom:10px}.flip b{margin-top:6px}.days b{margin:0}.flip p{font-size:15px}}
- h1{font-weight:700;letter-spacing:.01em} #line{letter-spacing:.025em;font-weight:400} .book b{letter-spacing:.08em} #nav{font-weight:500}</style>
+ h1{font-weight:700;letter-spacing:.01em} #line{letter-spacing:.025em;font-weight:400} .book b{letter-spacing:.08em} #nav{font-weight:500}
+/* ===== 画面适配 ===== */
+#game{--dock:clamp(250px,34%,320px)}
+#art .bl{display:none}
+#game.fit0 #art .bl,#game.home #art .bl{display:block}
+#game #art .bl{height:100%;width:100%;object-fit:cover;object-position:center;filter:blur(24px) brightness(.5) saturate(1.15);transform:scale(1.2);animation:none}
+#game.fit1:not(.home) #art .bl{display:none}
+.home #fit{display:none}
+#net{position:relative}#net.hint:after{content:'';position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#7fe3a0;box-shadow:0 0 0 2px #18193499}
+@media (orientation:landscape),(min-width:1000px){
+#game.fit1:not(.home) #art img.m{object-fit:cover;object-position:var(--focus,54%) 20%}
+}
+@media(max-aspect-ratio:10/10){
+#game.fit0:not(.home) #art{bottom:0}
+#game.fit0:not(.home) #art img.m{top:calc(var(--top) + 56px);height:calc(100% - var(--top) - 56px - var(--dock));object-fit:contain;object-position:center;transform:none;animation:none}
+#game.fit0:not(.home) #art:after{display:none}
+.actions{gap:5px}.actions button{width:35px;height:35px}
+#chapter{max-width:calc(100% - 205px)}#chapter>div{min-width:0}#chap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-height:720px) and (orientation:portrait){#game{--dock:clamp(215px,31%,260px)}}
+#game.pure #art img.m{object-fit:contain!important;top:0!important;height:100%!important;object-position:center!important}
+/* ===== 线路加速 ===== */
+.ln{width:100%;justify-content:flex-start;gap:10px;min-height:52px;padding:6px 2px;border-bottom:1px solid #ffffff22;text-align:left;border-radius:0}
+.ln b{flex:1;font-weight:500}.ln em{font-style:normal;font-size:13px;color:#ddc7c0}.ln.sel,.ln.sel em{color:var(--peach)}
+#body label input[type=text]{width:58%;background:#383452;color:inherit;border:0;border-radius:8px;padding:8px 10px;user-select:text;-webkit-user-select:text}
+</style>
 </head>
 <body>
 <main id="game" class="home">
@@ -171,7 +196,7 @@ h1{font-size:clamp(32px,8vh,46px);margin:0 0 8px}
 <div id="chapter" hidden><strong id="num"></strong><div><b id="chap"></b><small id="time"></small></div></div>
 <div class="actions">
 <button aria-label="音乐" id="sound" data-icon="mute"></button><button id="prefs" aria-label="设置" data-icon="settings"></button>
-<button id="home" data-icon="home" aria-label="返回标题"></button>
+<button id="fit" data-icon="fit" aria-label="画面适配"></button><button id="net" data-icon="net" aria-label="线路加速"></button><button id="home" data-icon="home" aria-label="返回标题"></button>
 </div>
 </nav>
 <section id="title">
@@ -379,21 +404,22 @@ const Sound=(()=>{
 
 const $=id=>document.getElementById(id),doc=document
 const paths={bus:'M6 17v3m12-3v3M4 11h16M7 14h1m8 0h1M10 6h4 M7 3h10q3 0 3 3v10q0 2-3 2H7q-3 0-3-2V6q0-3 3-3',settings:'M4 7h7m4 0h5M4 17h3m4 0h9M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',home:'M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10',mute:'M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5',music:'M9 17V6l11-2v11M9 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M20 15a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0',image:'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M4 17l5-5 4 4 3-3 5 5M16 8h.1',calendar:'M4 6h16v14H4zM4 10h16M8 3v5m8-5v5M9 14h2m3 0h1m-6 3h2',cross:'M6 6l12 12M18 6 6 18',next:'M5 12h14m-5-5 5 5-5 5',back:'M19 12H5l5-5m-5 5 5 5',log:'M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14',play:'M6 4l13 8-13 8z',pause:'M8 5v14m8-14v14',eye:'M2 12q10-16 20 0-10 16-20 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'}
-const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
+paths.fit='M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4';paths.net='M3 9a14 14 0 0 1 18 0M6 13a9 9 0 0 1 12 0M9.5 16.5a4 4 0 0 1 5 0M12 20h.01';const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
 doc.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
 const storeKey='qi.coast.romance.edition1',game=$('game'),modal=$('modal'),body=$('body')
+try{let m=location.hash.match(/qisave=([^&]+)/);if(m){let inc=JSON.parse(decodeURIComponent(escape(atob(m[1])))),cur=JSON.parse(localStorage.getItem(storeKey)||'null');if(!cur||(inc.ts||0)>=(cur.ts||0))localStorage.setItem(storeKey,JSON.stringify(inc));window.__arr=Date.now();history.replaceState(null,'',location.pathname+location.search)}}catch{}
 let data={saves:[],seen:{0:true},end:[],last:null,prefs:{music:42,fx:56,size:21,speed:1,typing:24,calm:false}}
 try{const old=JSON.parse(localStorage.getItem(storeKey));if(old?.prefs)data=old}catch{}
 if(!data.portraits&&data.saves[2]){let s=data.saves[2],j=books[2].pages.findIndex(p=>p.original===s.i);if(j>=0)s.i=j}
 data.portraits=true
 let prefs=data.prefs,book=0,i=-1,answers=[],mode='home',current='',tim,toastTime,auto=false,ink,typing=false,failed=false
-prefs.scene??=65;prefs.typeVol=0
-function save(){try{localStorage.setItem(storeKey,JSON.stringify(data))}catch{if(!failed){tell('浏览器限制存档，本次进度仅在页面内有效');failed=true}}}
+prefs.scene??=65;prefs.typeVol=0;prefs.fit??=0
+function save(){data.ts=Date.now();try{localStorage.setItem(storeKey,JSON.stringify(data))}catch{if(!failed){tell('浏览器限制存档，本次进度仅在页面内有效');failed=true}}}
 function page(){return mode==='play'?books[book].pages[i]:null}
 function tell(t){clearTimeout(toastTime);$('toast').textContent=t;$('toast').style.opacity=1;toastTime=setTimeout(()=>$('toast').style.opacity=0,2300)}
 function setprefs(){
  Foley.level()
- game.classList.toggle('calm',prefs.calm);doc.documentElement.style.setProperty('--txt',prefs.size+'px')
+ game.classList.toggle('calm',prefs.calm);applyFit();doc.documentElement.style.setProperty('--txt',prefs.size+'px')
  $('sound').innerHTML=icon(prefs.music?'music':'mute');$('sound').title=prefs.music?'关闭音乐':'开启音乐';save()
 }
 function button(t,fn,c=''){let el=doc.createElement('button');el.innerHTML=t;el.className=c;el.onclick=fn;return el}
@@ -405,7 +431,7 @@ function art(k){
  current=k
  let layer=doc.createElement('div'),im=new Image()
  layer.style.setProperty('--focus',(focal[k]??54)+'%');if(trimmed(k))layer.classList.add('trim')
- im.onload=()=>{if(current!==k)return;const old=Array.from($('art').children);layer.append(im);$('art').append(layer);setTimeout(()=>old.forEach(el=>el.remove()),740)}
+ im.onload=()=>{if(current!==k)return;const old=Array.from($('art').children);im.className='m';const bl=im.cloneNode();bl.className='bl';layer.append(bl,im);$('art').append(layer);setTimeout(()=>old.forEach(el=>el.remove()),740)}
  im.src=images[k]
 }
 for(let j=0;j<18;j++)$('petals').insertAdjacentHTML('beforeend','<i style="--x:'+Math.random()*105+'%;--w:'+(3+Math.random()*7)+'px;--t:'+(9+Math.random()*18)+'s;--d:-'+Math.random()*26+'s"></i>')
@@ -479,7 +505,7 @@ function finish(){
 function show(title){off();full();$('modalname').textContent=title;body.replaceChildren();if(!modal.open)modal.showModal();body.scrollTop=0}
 function settings(){
  show('阅读设置')
- for(let [key,label,opts] of [['music','音乐音量'],['scene','场景音量'],['fx','按键音量'],['size','对白字号',[[19,'小'],[21,'标准'],[24,'大']]],['speed','自动速度',[[.8,'慢读'],[1,'标准'],[1.5,'较快'],[2,'快速']]],['typing','文字显示',[[0,'整句'],[24,'逐字'],[50,'慢速逐字']]],['calm','减少动效',[[0,'关闭'],[1,'开启']]]]){
+ for(let [key,label,opts] of [['music','音乐音量'],['scene','场景音量'],['fx','按键音量'],['fit','画面显示',[[0,'完整显示（默认）'],[1,'适配全屏']]],['size','对白字号',[[19,'小'],[21,'标准'],[24,'大']]],['speed','自动速度',[[.8,'慢读'],[1,'标准'],[1.5,'较快'],[2,'快速']]],['typing','文字显示',[[0,'整句'],[24,'逐字'],[50,'慢速逐字']]],['calm','减少动效',[[0,'关闭'],[1,'开启']]]]){
  let row=doc.createElement('label'),inp=doc.createElement(opts?'select':'input')
  if(opts){for(let [v,t] of opts)inp.add(new Option(t,v))}else inp.type='range'
  inp.value=Number(prefs[key]);row.textContent=label;row.append(inp);body.append(row)
@@ -576,5 +602,89 @@ doc.onkeydown=e=>{
  if(e.key.toLowerCase()==='h')$('clean').click()
 }
 doc.onvisibilitychange=()=>schedule()
+
+/* ===== 画面适配 ===== */
+function applyFit(){game.classList.toggle('fit0',!prefs.fit);game.classList.toggle('fit1',!!prefs.fit);const b=$('fit'),t=prefs.fit?'画面：适配全屏':'画面：完整显示';b.classList.toggle('on',!!prefs.fit);b.title=t;b.setAttribute('aria-label',t)}
+$('fit').onclick=()=>{prefs.fit=prefs.fit?0:1;setprefs();tell(prefs.fit?'画面：适配全屏（边缘可能被裁切）':'画面：完整显示')}
+/* ===== 线路加速：每 3 秒测速，自动选最快，也可手动选 ===== */
+const Net=(()=>{
+ const KEY='qi.line',file=location.pathname.split('/').pop()||'index.html',http=/^https?:$/.test(location.protocol)
+ const here=location.origin+location.pathname.replace(/[^/]*$/,'')
+ let L={sel:'auto',u:'',r:'',b:'main',custom:[]},st={},busy=0,open=0,hinted=''
+ try{Object.assign(L,JSON.parse(localStorage.getItem(KEY)))}catch{}
+ const gm=location.hostname.match(/^([^.]+)\.github\.io$/)
+ if(gm&&!L.u){L.u=gm[1];const s=location.pathname.split('/')[1];L.r=s&&s!==file?s:gm[1]+'.github.io'}
+ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch{}}
+ function lines(){
+  const a=[]
+  if(L.u&&L.r){
+   const root=L.r.toLowerCase()===L.u.toLowerCase()+'.github.io'
+   a.push({id:'gh',name:'GitHub 原线路',base:'https://'+L.u+'.github.io/'+(root?'':L.r+'/')},
+    {id:'hack',name:'GitHack 加速',base:'https://raw.githack.com/'+L.u+'/'+L.r+'/'+L.b+'/'},
+    {id:'stat',name:'Statically 加速',base:'https://cdn.statically.io/gh/'+L.u+'/'+L.r+'/'+L.b+'/'})
+  }
+  L.custom.forEach((c,j)=>{try{a.push({id:'c'+j,name:'自定义 · '+new URL(c).hostname,base:c})}catch{}})
+  if(!a.some(x=>x.base===here))a.unshift({id:'here',name:'当前网址 · '+location.hostname,base:here})
+  return a
+ }
+ const cur=()=>lines().find(x=>x.base===here)
+ async function ping(l){
+  const c=new AbortController(),t0=performance.now(),to=setTimeout(()=>c.abort(),2800),url=l.base+file+'?_='+Date.now()
+  try{
+   let ok=true
+   try{const r=await fetch(url,{method:'HEAD',cache:'no-store',signal:c.signal});ok=r.ok&&/html/.test(r.headers.get('content-type')||'html')}
+   catch(e){if(c.signal.aborted)throw e;await fetch(url,{method:'HEAD',mode:'no-cors',cache:'no-store',signal:c.signal})}
+   clearTimeout(to);return ok?performance.now()-t0:null
+  }catch{clearTimeout(to);return null}
+ }
+ function score(id){const s=st[id];if(!s||!s.h.length)return Infinity;const h=s.h.slice(-4),g=h.filter(x=>x!=null);return g.length<h.length/2?Infinity:g.reduce((a,b)=>a+b)/g.length}
+ function best(){let b=null,bs=Infinity;for(const l of lines()){const s=score(l.id);if(s<bs){bs=s;b=l}}return b}
+ const fmt=id=>!st[id]?'测速中…':score(id)<Infinity?Math.round(score(id))+' ms':'不可用'
+ function go(l){save();let e='';try{e=btoa(unescape(encodeURIComponent(JSON.stringify(data))))}catch{}location.href=l.base+file+(e?'#qisave='+e:'')}
+ const hint=v=>$('net').classList.toggle('hint',!!v)
+ function check(){
+  if(L.sel!=='auto')return hint(0)
+  const b=best(),h=cur();if(!b||!h||b.id===h.id)return hint(0)
+  const sb=score(b.id),sh=score(h.id)
+  if(sh<Infinity&&(sb>sh*.6||sh-sb<300))return hint(0)
+  if(mode==='home'&&!modal.open&&Date.now()-(window.__arr||0)>60000){tell('切换到更快线路：'+b.name+'（存档会一起带过去）');setTimeout(()=>go(b),900);return}
+  hint(1);if(hinted!==b.id){hinted=b.id;tell('发现更快线路：'+b.name+'，点右上角信号图标切换')}
+ }
+ async function tick(){
+  if(busy||doc.hidden||!http)return;busy=1
+  try{await Promise.all(lines().map(async l=>{const m=await ping(l),s=st[l.id]??={h:[]};s.h.push(m);s.h=s.h.slice(-6)}))}finally{busy=0}
+  paint();check()
+ }
+ function pick(id){L.sel=id;keep();const l=lines().find(x=>x.id===id);if(l&&l.base!==here)go(l);else{paint();check()}}
+ function paint(){
+  const box=open&&modal.open&&$('lns');if(!box)return
+  const b=best(),h=cur();box.replaceChildren()
+  const add=(id,name,info,on)=>box.append(button('<i>'+(on?'●':'○')+'</i><b>'+name+'</b><em>'+info+'</em>',()=>pick(id),'ln'+(on?' sel':'')))
+  add('auto','自动选择最快','最快：'+(b?b.name:'测速中…'),L.sel==='auto')
+  lines().forEach(l=>add(l.id,l.name,fmt(l.id)+(b&&b.id===l.id?' ★':'')+(h&&h.id===l.id?' 当前':''),L.sel===l.id))
+ }
+ function panel(){
+  if(!http)return tell('本地文件无法测速，请通过网址访问')
+  show('线路加速　·　每 3 秒自动测速');open=1
+  const v=k=>String(L[k]||'').replace(/["<>]/g,'')
+  body.innerHTML='<p><small>选「自动」会在标题页自动切到最快线路；游戏中只提示不打断。切换线路会带着存档跳到同一页面。已打开的页面不会因此变快，换线路主要让下次打开、刷新更快，建议收藏最快线路的网址。</small></p><div id="lns"></div><h3>线路设置</h3>'+
+   [['lu','GitHub 用户名','u'],['lr','仓库名','r'],['lb','分支','b']].map(([i,t,k])=>'<label>'+t+'<input type="text" id="'+i+'" value="'+v(k)+'" autocapitalize="off" autocomplete="off"></label>').join('')+
+   '<label>添加自定义线路<input type="text" id="lc" placeholder="https://xxx.pages.dev/" autocapitalize="off"></label>'
+  ;[['lu','u'],['lr','r'],['lb','b']].forEach(([i,k])=>$(i).onchange=()=>{L[k]=$(i).value.trim()||(k==='b'?'main':'');keep();st={};tick()})
+  $('lc').onchange=()=>{
+   let x=$('lc').value.trim();if(!x)return
+   if(!/^https?:\/\//.test(x))x='https://'+x
+   x=x.replace(/[^/]*\.html?$/,'');if(!x.endsWith('/'))x+='/'
+   try{new URL(x)}catch{return tell('网址格式不对')}
+   if(!L.custom.includes(x))L.custom.push(x);keep();$('lc').value='';tick();paint()
+  }
+  body.append(button('立即测速',()=>tick(),'accent'),button('清除自定义线路',()=>{L.custom=[];if(/^c/.test(L.sel))L.sel='auto';keep();st={};tick();paint()}))
+  paint();tick()
+ }
+ modal.addEventListener('close',()=>open=0)
+ $('net').onclick=panel
+ if(http){tick();setInterval(tick,3000)}
+ return {panel}
+})()
 setprefs();render()
 </script></body></html>
