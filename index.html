@@ -392,13 +392,20 @@ Foley.init(ac);seq=setInterval(pump,90)}
  }
  step++;at+=unit
  }}
+ let bgm,bgmN=0,ft
+ function fadeTo(v,cb){clearInterval(ft);ft=setInterval(()=>{const d=v-bgm.volume;if(Math.abs(d)<.03){bgm.volume=Math.max(0,Math.min(1,v));clearInterval(ft);cb&&cb()}else bgm.volume=Math.max(0,Math.min(1,bgm.volume+Math.sign(d)*.04))},40)}
  function start(force=false){
- if(!ac)return
- let val=mode==='play'?book+1:0,hash=val*100+(page()?.c||0)
- if(!force&&hash===debounce)return
- debounce=hash;track=val;step=0;at=ac.currentTime+.07
- if(mel){const last=mel;last.gain.setTargetAtTime(0,ac.currentTime,.09);setTimeout(()=>last.disconnect(),650)}
- mel=ac.createGain();mel.gain.value=prefs.music/100;mel.connect(ac.destination);mel.connect(delay);mel.connect(rev);pump()
+ const n=(mode==='play'?book+1:0)||1,vol=Math.min(1,prefs.music/100)
+ if(!bgm){bgm=new Audio();bgm.loop=true;bgm.preload='auto'}
+ if(!prefs.music||doc.hidden){bgm.pause();return}
+ if(bgmN!==n){
+  bgmN=n
+  const go=()=>{bgm.src='music/'+n+'.mp3';bgm.volume=0;bgm.play().catch(()=>{});fadeTo(vol)}
+  if(bgm.src&&!bgm.paused)fadeTo(0,go);else go()
+ }else{
+  if(force||bgm.paused){clearInterval(ft);bgm.volume=vol}
+  if(bgm.paused)bgm.play().catch(()=>{})
+ }
  }
  function tap(type='soft'){
  init();if(!ac)return
@@ -609,7 +616,8 @@ doc.onkeydown=e=>{
  if(e.key==='1'||e.key==='2')$('options').children[+e.key-1]?.click()
  if(e.key.toLowerCase()==='h')$('clean').click()
 }
-doc.onvisibilitychange=()=>schedule()
+doc.onvisibilitychange=()=>{schedule();Sound.start(true)}
+doc.addEventListener("pointerdown",()=>Sound.start(true),{once:true})
 
 
 /* ===== 图片分批加载：先 0/1/2 三张，其余后台慢慢载 ===== */
@@ -628,7 +636,7 @@ $('fit').onclick=()=>{prefs.fit=prefs.fit?0:1;setprefs();tell(prefs.fit?'画面�
 const Net=(()=>{
  const KEY='qi.line',file=location.pathname.split('/').pop()||'index.html',http=/^https?:$/.test(location.protocol)
  const here=location.origin+location.pathname.replace(/[^/]*$/,'')
- let L={sel:'auto',u:'',r:'',b:'main',custom:[]},st={},busy=0,open=0,hinted=''
+ let L={sel:'auto',u:'',r:'',b:'main',custom:[]},st={},busy=0,open=0,hinted='',tk=0
  try{Object.assign(L,JSON.parse(localStorage.getItem(KEY)))}catch{}
  const gm=location.hostname.match(/^([^.]+)\.github\.io$/)
  if(gm&&!L.u){L.u=gm[1];const s=location.pathname.split('/')[1];L.r=s&&s!==file?s:gm[1]+'.github.io'}
@@ -637,11 +645,19 @@ const Net=(()=>{
   const a=[]
   if(L.u&&L.r){
    const root=L.r.toLowerCase()===L.u.toLowerCase()+'.github.io'
+   const rn=root?L.u:L.r.replace(/\./g,'-')
    a.push({id:'gh',name:'GitHub 原线路',base:'https://'+L.u+'.github.io/'+(root?'':L.r+'/')},
     {id:'hack',name:'GitHack 加速',base:'https://raw.githack.com/'+L.u+'/'+L.r+'/'+L.b+'/'},
-    {id:'stat',name:'Statically 加速',base:'https://cdn.statically.io/gh/'+L.u+'/'+L.r+'/'+L.b+'/'})
+    {id:'hackc',name:'GitHack CDN',base:'https://rawcdn.githack.com/'+L.u+'/'+L.r+'/'+L.b+'/'},
+    {id:'stat',name:'Statically 加速',base:'https://cdn.statically.io/gh/'+L.u+'/'+L.r+'/'+L.b+'/'},
+    {id:'cf',name:'Cloudflare Pages',base:'https://'+rn+'.pages.dev/'},
+    {id:'vc',name:'Vercel',base:'https://'+rn+'.vercel.app/'},
+    {id:'nl',name:'Netlify',base:'https://'+rn+'.netlify.app/'},
+    {id:'gl',name:'GitLab Pages',base:'https://'+L.u+'.gitlab.io/'+(root?'':L.r+'/')},
+    {id:'cb',name:'Codeberg Pages',base:'https://'+L.u+'.codeberg.page/'+(root?'':L.r+'/')},
+    {id:'ge',name:'Gitee Pages',base:'https://'+L.u+'.gitee.io/'+(root?'':L.r+'/')})
   }
-  L.custom.forEach((c,j)=>{try{a.push({id:'c'+j,name:'自定义 · '+new URL(c).hostname,base:c})}catch{}})
+  L.custom.forEach((c,j)=>{try{const u=c.replace(/\{u\}/g,L.u).replace(/\{r\}/g,L.r).replace(/\{b\}/g,L.b);a.push({id:'c'+j,name:'自定义 · '+new URL(u).hostname,base:u})}catch{}})
   if(!a.some(x=>x.base===here))a.unshift({id:'here',name:'当前网址 · '+location.hostname,base:here})
   return a
  }
@@ -669,8 +685,8 @@ const Net=(()=>{
   hint(1);if(hinted!==b.id){hinted=b.id;tell('发现更快线路：'+b.name+'，点右上角信号图标切换')}
  }
  async function tick(){
-  if(busy||doc.hidden||!http)return;busy=1
-  try{await Promise.all(lines().map(async l=>{const m=await ping(l),s=st[l.id]??={h:[]};s.h.push(m);s.h=s.h.slice(-6)}))}finally{busy=0}
+  if(busy||doc.hidden||!http)return;busy=1;tk++
+  try{await Promise.all(lines().filter(l=>{const q=st[l.id];return !(q&&q.h.length>=3&&score(l.id)===Infinity)||tk%5===0}).map(async l=>{const m=await ping(l),s=st[l.id]??={h:[]};s.h.push(m);s.h=s.h.slice(-6)}))}finally{busy=0}
   paint();check()
  }
  function pick(id){L.sel=id;keep();const l=lines().find(x=>x.id===id);if(l&&l.base!==here)go(l);else{paint();check()}}
@@ -685,7 +701,7 @@ const Net=(()=>{
   if(!http)return tell('本地文件无法测速，请通过网址访问')
   show('线路加速　·　每 3 秒自动测速');open=1
   const v=k=>String(L[k]||'').replace(/["<>]/g,'')
-  body.innerHTML='<p><small>选「自动」会在标题页自动切到最快线路；游戏中只提示不打断。切换线路会带着存档跳到同一页面。已打开的页面不会因此变快，换线路主要让下次打开、刷新更快，建议收藏最快线路的网址。</small></p><div id="lns"></div><h3>线路设置</h3>'+
+  body.innerHTML='<p><small>选「自动」会在标题页自动切到最快线路；游戏中只提示不打断。切换线路会带着存档跳到同一页面。已打开的页面不会因此变快，换线路主要让下次打开、刷新更快，建议收藏最快线路的网址。</small></p><p><small>同名仓库部署到 Cloudflare Pages、Vercel、Netlify、GitLab、Codeberg 后，对应线路会自动变为可用；没部署的显示「不可用」属正常（已不可用的线路每 15 秒才复测一次）。自定义线路可用 {u} {r} {b} 代替用户名、仓库、分支。</small></p><div id="lns"></div><h3>线路设置</h3>'+
    [['lu','GitHub 用户名','u'],['lr','仓库名','r'],['lb','分支','b']].map(([i,t,k])=>'<label>'+t+'<input type="text" id="'+i+'" value="'+v(k)+'" autocapitalize="off" autocomplete="off"></label>').join('')+
    '<label>添加自定义线路<input type="text" id="lc" placeholder="https://xxx.pages.dev/" autocapitalize="off"></label>'
   ;[['lu','u'],['lr','r'],['lb','b']].forEach(([i,k])=>$(i).onchange=()=>{L[k]=$(i).value.trim()||(k==='b'?'main':'');keep();st={};tick()})
@@ -693,7 +709,7 @@ const Net=(()=>{
    let x=$('lc').value.trim();if(!x)return
    if(!/^https?:\/\//.test(x))x='https://'+x
    x=x.replace(/[^/]*\.html?$/,'');if(!x.endsWith('/'))x+='/'
-   try{new URL(x)}catch{return tell('网址格式不对')}
+   try{new URL(x.replace(/\{[urb]\}/g,'a'))}catch{return tell('网址格式不对')}
    if(!L.custom.includes(x))L.custom.push(x);keep();$('lc').value='';tick();paint()
   }
   body.append(button('立即测速',()=>tick(),'accent'),button('清除自定义线路',()=>{L.custom=[];if(/^c/.test(L.sel))L.sel='auto';keep();st={};tick();paint()}))
